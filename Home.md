@@ -1,5 +1,3 @@
-# Home
-
 In this wiki, you can find:
 
 - A [tutorial] to get started with `tbot`;
