@@ -296,12 +296,12 @@ bot.on_inline(|context| {
             (title, message)
         },
         Err(error) => {
-            ("Error", format!("Whops, an error happened: {}", error))
+            ("Error".to_string(), format!("Whops, an error happened: {}", error))
         },
     };
 
     let reply = context.answer_inline_query([
-        Article::new("0", title, Text::new(&message).parse_mode(Markdown).into())
+        Article::new("0", &title, Text::new(&message).parse_mode(Markdown).into())
             .into(),
     ])
         .get_request()
