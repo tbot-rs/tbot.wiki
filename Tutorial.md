@@ -256,7 +256,7 @@ Now we're going to implement the inline mode. Though it may seem complicated and
 other tutorials won't pay attention to inline mode, it's actually easy, though
 you need to pay attention to a few things.
 
-First, ensure that your bot can accept inline updates. Go to [BotFather], cjoose
+First, ensure that your bot can accept inline updates. Go to [BotFather], choose
 your bot, click `Bot Settings` → `Inline Mode`. It's off by default, so turn it
 on if you didn't do it yet.
 
