@@ -6,5 +6,5 @@ In this wiki, you can find:
 
 API reference can be found on *[docs.rs]*.
 
-[tutorial]: ./Tutorial.md
+[tutorial]: ./Tutorial
 [docs.rs]: https://docs.rs/tbot

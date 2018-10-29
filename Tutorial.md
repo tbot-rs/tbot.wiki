@@ -1,4 +1,4 @@
-We're going to write a bot that can do calucalate simple math problems with one
+We're going to write a bot that can calucalate simple math problems of one
 operation (and one of `+`, `-`, `*`, `/`) and send the result in chats and
 inlinely.
 
@@ -331,8 +331,8 @@ if you need or refer to our [documentation] to look up how to use several
 methods or construct some types. If you get stuck, feel free to fill an issue on
 [our GitLab repository][gitlab].
 
-[BotFather]: t.me/BotFather
-[design]: ./Design-principles.md
-[howto]: ./How-to.md
+[BotFather]: https://t.me/BotFather
+[design]: ./Design-principles
+[howto]: ./How-to
 [documentation]: https://docs.rs/tbot
 [gitlab]: https://gitlab.com/snejugal/tbot
