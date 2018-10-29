@@ -244,8 +244,8 @@ bot.on_message(|context| {
 });
 ```
 
-Note: we've used Markdown markup in some places, and then we set `parse_mode` to
-`ParseMode::Markdown`. 
+Note: we've used Markdown markup in some places, and so we set `parse_mode` to
+`ParseMode::Markdown`.
 
 Now the bot should actually calculate the problems you send it. Decimals,
 negatives will work too, and it can deal with whitespaces.
