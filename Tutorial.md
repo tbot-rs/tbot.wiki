@@ -60,7 +60,7 @@ bot.on_message(|context| {
 
 That's why we need `mut` on `bot`: under the hood, `on_message` will push the
 handler in `bot`'s internal `Vec`. That's a trade-off for a really convenient
-update subscription mechanism; see [our design principles][desing] for more.
+update subscription mechanism; see [our design principles][design] for more.
 We'll learn about `context` a little later.
 
 Though we added a listener, one thing is missing: we need to actually listen
