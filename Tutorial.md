@@ -176,6 +176,8 @@ use tbot::types::{
     InputMessageContent::Text,
 };
 // ...
+let id: u32 = 0;
+
 bot.on_inline(|context| {
     let (title, message) = match meval::eval_str(context.message) {
         Ok(result) => (
@@ -190,12 +192,14 @@ bot.on_inline(|context| {
 
     let reply = context.answer_inline_query([
         Article::new(
-            "0",
+            &id.to_string(),
             &title,
             Text::new(&message).parse_mode(Markdown).into(),
         ).into(),
     ])
         .get_request();
+
+    id += 1;
 
     tbot::spawn(reply);
 });
@@ -203,11 +207,14 @@ bot.on_inline(|context| {
 
 We pass _a slice_ to `context.answer_inline_query` of `InineQueryResult`s. It
 splits into 20 (at the time of writing this tutorial) variants, but we only need
-one — `Article`. We need to pass an ID, but we actually don't care about it, so
-you pass whatever you want (an empty string may not work though). It also
-needs `InputMessageContent` which is divided into four types, and of all of
-them we only need `Text`. We call `into` to transform `Article` and `Text` into
-raw enums `tbot` can send, but working with which is harder.
+one — `Article`. We need to pass an ID, so we created the `id` variable with
+the initial value of `0u32`. When we answer, we stringify `id` to pass it as an
+ID, and later we increment it. If you simply send a constant ID, shown results
+may fail to update as the user types.
+
+It also needs `InputMessageContent` which is divided into four types, and of all
+of them we only need `Text`. We call `into` to transform `Article` and `Text`
+into raw enums `tbot` can send, but working with which is harder.
 
 Now we get the request, then send it. And voila! Your bot now can work inlinely.
 
