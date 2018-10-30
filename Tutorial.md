@@ -1,7 +1,7 @@
 We're going to write a bot that can evaluate math expressions and send the
 result in chats and inlinely.
 
-# Instaling `tbot`
+# Installing `tbot`
 
 Create a new crate:
 
