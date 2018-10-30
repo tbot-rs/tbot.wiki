@@ -25,12 +25,12 @@ Yes, you'll only need `tbot` to work with its API. This is one of
   TODO: Once the post appears, add a link to it. We think that tbot will
   only be done when Rust 2018 is already out.
 -->
-> We'll be assuming you're using Rust 2018. If you're not aware of it, read
+> We assume you're using Rust 2018. If you don't know about it, read
 > an introduction to the 2018 edition from the Rust team on their blog.
 
 ## Getting updates
 
-First of all, you need your bot's token. If you don't have one already,
+First of all, you'll need your bot's token. If you don't have one already,
 create one with [BotFather] and it will give you the token.
 
 Once you're done with `Cargo.toml` and the token, open `src/main.rs`. First, in
@@ -45,14 +45,10 @@ Then, we'll create a new `Bot`. We'll add a `use` so the code looks a little
 better:
 
 ```rust
-use tbot::{Bot, prelude::*};
+use tbot::Bot;
 // ...
 let mut bot = Bot::new(&token);
 ```
-
-We also brought `prelude` in scope. We'll be working wuth `Future`s, and `tbot`
-re-exports this trait for your convenience. `mut` is also needed, we'll cover
-it in a bit.
 
 Our bot is going to listen to _text_ message. So, let's add a listener:
 
@@ -62,10 +58,10 @@ bot.on_message(|context| {
 });
 ```
 
-That's why we need `mut`: under the hood, `on_message` will push the handler
-in `bot`'s internal `Vec`. That's a trade-off for a really convenient update
-subscription mechanism, see [our design principles][desing] for more. We'll
-learn about `context` in a few moments.
+That's why we need `mut` on `bot`: under the hood, `on_message` will push the
+handler in `bot`'s internal `Vec`. That's a trade-off for a really convenient
+update subscription mechanism, see [our design principles][desing] for more.
+We'll learn about `context` in a few moments.
 
 Though we added a listener, one thing is missing: we need to actually listen
 to updates. This can be done in two ways, and polling is the simplest one, so
@@ -100,8 +96,7 @@ Let's send a reply. First, we'll construct it with
 // ...
 let reply = context
   .send_message_in_reply(&format!("You sent me {}", context.message))
-  .get_request()
-  .unwrap();
+  .get_request();
 ```
 
 Now let's break the code into pieces and understand what's happening.
@@ -113,19 +108,16 @@ Now let's break the code into pieces and understand what's happening.
 - All Telegram's methods have optional parameters, and the general constructor
   only receives the required ones. All optional parameters are set with chained
   methods, and so, we get the actual `Future` we can use with `.get_request`.
-- `.get_request` returns a `Result` because under the hood, TLS initialization
-  may fail. We don't think it'll ever happen, but we don't want to panic and not
-  let you handle this error easily.
 
 Now, since `reply` is a `Future`, we need to run it. We'll do it with
-`tbot::spawn`:
+`tbot::spawn`, which is `tokio::spawn` re-exported:
 
 ```rust
 // ...
 tbot::spawn(reply);
 ```
 
-Run your bot again. Now, it will reply you.
+Run your bot again. Now it will reply you.
 
 But we actually want a math bot, not an echo one! So, let's implement it now.
 
@@ -135,7 +127,6 @@ First of all, we'll need a parser. We'll just give it to you already
 implemented, because writing parsers is out of this tutorial:
 
 ```rust
-#[derive(Debug)]
 enum Problem {
     Add(f64, f64),
     Sub(f64, f64),
@@ -174,9 +165,7 @@ fn parse_problem(string: &str) -> Result<Problem, String> {
 
     let first = parse_number(&string[..op_index])?;
     let second = parse_number(&string[op_index + 1 ..])?;
-    // `find` should've returned a valid index; yet we're only looking for
-    // a one-byte char.
-    let operator = string.as_bytes()[op_index] as char;
+    let operator = string.iter().nth(op_index).unwrap();
 
     match operator {
         '+' => Ok(Problem::Add(first, second)),
@@ -204,7 +193,7 @@ fn calc(problem: &Problem) -> f64 {
 And to make messages nice, we'll need this function:
 
 ```rust
-fn operator_char(problem: &problem) -> char {
+fn operator_char(problem: &Problem) -> char {
     match problem {
         &Problem::Add(a, b) => '+',
         &Problem::Sub(a, b) => '–',
@@ -214,8 +203,8 @@ fn operator_char(problem: &problem) -> char {
 }
 ```
 
-Now, we'll make our bot actually calc. First, we pass the message to the parser.
-If it fails, we send an error. If not, we'll calculate the result and send it:
+Next, we'll make our bot actually calc. First, we pass the message to the
+parser. If it fails, we send an error. If not, we'll send the result:
 
 ```rust
 use tbot::types::ParseMode::Markdown;
@@ -237,8 +226,7 @@ bot.on_message(|context| {
 
     let reply = context.send_message_in_reply(&message)
         .parse_mode(Markdown)
-        .get_request()
-        .unwrap();
+        .get_request();
 
     tbot::spawn(reply);
 });
@@ -260,13 +248,13 @@ First, ensure that your bot can accept inline updates. Go to [BotFather], choose
 your bot, click `Bot Settings` → `Inline Mode`. It's off by default, so turn it
 on if you didn't do it yet.
 
-Now, we'll add another handler:
+Next, we'll add another handler:
 
 ```rust
 bot.on_inline(|context| ());
 ```
 
-Note that for inline handlers, context is completely different, but we'll get
+Note that for inline handlers, `context` is completely different, but we'll get
 through this. Instead of `context.message`, we need to use `context.query`.
 Instead of `context.send_message_in_reply`, we need to use
 `context.answer_inline_query`. Through replacing the first one is easy,
@@ -277,9 +265,7 @@ use tbot::types::{
     InlineQueryResult::Article,
     InputMessageContent::Text,
 };
-
 // ...
-
 bot.on_inline(|context| {
     let (title, message) = match parse_problem(context.message) {
         Some(problem) => {
@@ -305,11 +291,10 @@ bot.on_inline(|context| {
         Article::new(
             "0",
             &title,
-            Text::new(&message).parse_mode(Markdown).into()
+            Text::new(&message).parse_mode(Markdown).into(),
         ).into(),
     ])
-        .get_request()
-        .unwrap();
+        .get_request();
 
     tbot::spawn(reply);
 });
@@ -324,8 +309,8 @@ them we only need `InputMessageContent::Text`. We call `into` to transform
 `Article` and `Text` we've created into a raw enum which is already harder to
 work with.
 
-Thankfully, this is enough. We get the request and unwrap it, then send it.
-And voila! Your bot now can work inlinely.
+Thankfully, this is enough. We get the request, then send it. And voila! Your
+bot now can work inlinely.
 
 ## What's next?
 
