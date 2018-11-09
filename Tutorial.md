@@ -93,29 +93,34 @@ Let's send a reply. First, we'll construct it with
 `context.send_message_in_reply`:
 
 ```rust
+use tbot::prelude::*;
 // ...
 let reply = context
-  .send_message_in_reply(&format!("You sent me {}", context.message))
-  .get_request();
+  .send_message_in_reply(format!("You sent me {}", context.message))
+  .get_future()
+  .map_err(|error| println!("Whops, got an error: {:#?}", error));
 ```
 
-Now let's break the code into pieces and understand what's happening.
+Note that we brought the prelude into the scope — calling `map_err` requires
+`Future` to be in the scope, which we bring though the prelude.
 
-- `context.send_message_in_reply` only needs the text you want to send. You
-  don't need to specify the token and the chat ID. This method will infer it
-  for you. It will also reply to the processing message (if you don't want it,
-  use simply `context.send_message`).
-- All Telegram's methods have optional parameters, and the general constructor
-  only receives the required ones. All optional parameters are set with chained
-  methods, and so, we get the actual `Future` we can use with `.get_request`.
-
-Now, since `reply` is a `Future`, we need to run it. We'll do it with
-`tbot::spawn`, which is `tokio::spawn` re-exported:
+`context.send_message_in_reply` will construct a message with the given text
+with a reply to that message. Because methods have optional fields, they are
+set with chained methods. Once you finish building a message, you must call
+`get_future` on it. Then you _must_ handle erros that may happen during
+sending the method. After that, we need to run the future. We're going to call
+`tbot::spawn`:
 
 ```rust
 // ...
 tbot::spawn(reply);
 ```
+
+Though `tbot::spawn` calls `tokio::spawn`, `tbot`'s function lets a future's
+`Item` be anything: it will map it to `()` under the hood. This behavior is
+pretty convinient because you won't need to process the response of many
+methods, like in our case — thuogh we might `map` the response and do something
+with the returned message, we don't care about it in this case.
 
 Run your bot again. Now it will reply you.
 
@@ -137,7 +142,8 @@ bot.on_message(|context| {
 
     let reply = context.send_message_in_reply(&message)
         .parse_mode(Markdown)
-        .get_request();
+        .get_future()
+        .map_err(|error| println!("Whops, got an error: {:#?}", error))
 
     tbot::spawn(reply);
 });
@@ -192,12 +198,12 @@ bot.on_inline(|context| {
 
     let reply = context.answer_inline_query([
         Article::new(
-            &id.to_string(),
-            &title,
-            Text::new(&message).parse_mode(Markdown).into(),
-        ).into(),
+            id.to_string(),
+            title,
+            Text::new(&message).parse_mode(Markdown),
+        ),
     ])
-        .get_request();
+        .get_future();
 
     id += 1;
 
@@ -213,8 +219,7 @@ ID, and later we increment it. If you simply send a constant ID, shown results
 may fail to update as the user types.
 
 It also needs `InputMessageContent` which is divided into four types, and of all
-of them we only need `Text`. We call `into` to transform `Article` and `Text`
-into raw enums `tbot` can send, but working with which is harder.
+of them we only need `Text`.
 
 Now we get the request, then send it. And voila! Your bot now can work inlinely.
 
