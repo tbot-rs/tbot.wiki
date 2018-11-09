@@ -203,7 +203,8 @@ bot.on_inline(|context| {
             Text::new(&message).parse_mode(Markdown),
         ),
     ])
-        .get_future();
+        .get_future()
+        .map_err(|err| eprintln!("Whops, got an error: {:#?}", err));
 
     id += 1;
 
