@@ -50,7 +50,7 @@ use tbot::Bot;
 let mut bot = Bot::new(&token);
 ```
 
-Our bot is going to listen to _text_ message. So, let's add a listener:
+Our bot is going to listen to _text_ messages. So, let's add a listener:
 
 ```rust
 bot.on_message(|context| {
@@ -61,7 +61,7 @@ bot.on_message(|context| {
 That's why we need `mut` on `bot`: under the hood, `on_message` will push the
 handler in `bot`'s internal `Vec`. That's a trade-off for a really convenient
 update subscription mechanism; see [our design principles][design] for more.
-We'll learn about `context` a little later.
+We'll learn about `context` a bit later.
 
 Though we added a listener, one thing is missing: we need to actually listen
 to updates. This can be done in two ways, and polling is the simplest one, so
@@ -71,15 +71,15 @@ let's use it:
 bot.start_polling();
 ```
 
-Now run `cargo run` and try to send your bot a message (and ignore the warnings
-for now). It won't reply you yet, but you'll see a message in your terminal that
-it received a message!
+Now run `cargo run` and try to send your bot a message (and ignore the
+compiler's warnings for now). It won't reply you yet, but you'll see a message
+in your terminal that it received a message!
 
 ## Processing updates and sending a reply
 
 So we already receive updates, but how do we _process_ them? It's fairly easy.
 Remember `context`? That's where updates are coming to. To get the text of the
-message, we need `context.message`. Let's print it:
+message, we need to use `context.message`. Let's print it:
 
 ```rust
 bot.on_message(|context| {
@@ -87,7 +87,7 @@ bot.on_message(|context| {
 });
 ```
 
-Now try it out. You should now see the reply.
+Now try it out. You will see the reply.
 
 Let's send a reply. First, we'll construct it with
 `context.send_message_in_reply`:
@@ -97,17 +97,17 @@ use tbot::prelude::*;
 // ...
 let reply = context
   .send_message_in_reply(format!("You sent me {}", context.message))
-  .get_future()
+  .into_future()
   .map_err(|error| println!("Whops, got an error: {:#?}", error));
 ```
 
 Note that we brought the prelude into the scope — calling `map_err` requires
-`Future` to be in the scope, which we bring though the prelude.
+`Future` to be in the scope, which we added to the prelude.
 
 `context.send_message_in_reply` will construct a message with the given text
 with a reply to that message. Because methods have optional fields, they are
 set with chained methods. Once you finish building a message, you must call
-`get_future` on it. Then you _must_ handle erros that may happen during
+`into_future` on it. Then you _must_ handle erros that may happen during
 sending the method. After that, we need to run the future. We're going to call
 `tbot::spawn`:
 
@@ -142,7 +142,7 @@ bot.on_message(|context| {
 
     let reply = context.send_message_in_reply(&message)
         .parse_mode(Markdown)
-        .get_future()
+        .into_future()
         .map_err(|error| println!("Whops, got an error: {:#?}", error))
 
     tbot::spawn(reply);
@@ -151,14 +151,13 @@ bot.on_message(|context| {
 
 Note: we wrap the result in Markdown's backticks, so it may be easier to copy
 the result in some clients (e.g. on Android). So we added
-`.parse_mode(Markdown)` before getting the request.
+`.parse_mode(Markdown)` before turning the method struct into `Future`.
 
 Now the bot will evaluate experessions it receives. Try it out!
 
 ## Inline mode
 
-Now we're going to implement the inline mode. Though other tutorials don't pay
-attention to inline mode, it's actually easy.
+Now we're going to implement the inline mode. It's fairly easy.
 
 First, ensure that your bot can accept inline updates. Go to [BotFather], choose
 your bot, click `Bot Settings` → `Inline Mode`. It's off by default, so turn it
@@ -182,7 +181,7 @@ use tbot::types::{
     InputMessageContent::Text,
 };
 // ...
-let id: u32 = 0;
+let mut id: u32 = 0;
 
 bot.on_inline(|context| {
     let (title, message) = match meval::eval_str(context.message) {
@@ -203,7 +202,7 @@ bot.on_inline(|context| {
             Text::new(&message).parse_mode(Markdown),
         ),
     ])
-        .get_future()
+        .into_future()
         .map_err(|err| eprintln!("Whops, got an error: {:#?}", err));
 
     id += 1;
@@ -216,8 +215,8 @@ We pass _a slice_ to `context.answer_inline_query` of `InineQueryResult`s. It
 splits into 20 (at the time of writing this tutorial) variants, but we only need
 one — `Article`. We need to pass an ID, so we created the `id` variable with
 the initial value of `0u32`. When we answer, we stringify `id` to pass it as an
-ID, and later we increment it. If you simply send a constant ID, shown results
-may fail to update as the user types.
+ID (as Telegram requires), and later we increment it. If you simply send a
+constant ID, shown results may fail to update as the user types.
 
 It also needs `InputMessageContent` which is divided into four types, and of all
 of them we only need `Text`.
@@ -226,11 +225,11 @@ Now we get the request, then send it. And voila! Your bot now can work inlinely.
 
 ## What's next?
 
-Once you read this tutorial, you're familiar with `tbot`'s design, and you can
-start writing your own bots. You may want to check our [`How-to` guides][howto]
-if you need or refer to our [documentation] to look up how to use several
-methods or construct some types. If you get stuck, feel free to fill an issue on
-[our GitLab repository][gitlab].
+Once you've read this tutorial, you're familiar with `tbot`'s design, and you
+can start writing your own bots. You may want to check our
+[`How-to` guides][howto] if you need or refer to our [documentation] to look up
+how to use several methods or construct some types. If you get stuck, feel free
+to fill an issue on [our GitLab repository][gitlab].
 
 [BotFather]: https://t.me/BotFather
 [design]: ./Design-principles
