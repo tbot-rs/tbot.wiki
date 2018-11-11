@@ -26,22 +26,22 @@ you'll only need `tbot`. This is one of [our design principles][design].
   only be done when Rust 2018 is already out.
 -->
 > We assume you're using Rust 2018. If you don't know about it, read
-> an introduction to the 2018 edition from the Rust team on their blog.
+> the Rust team's introduction on their blog.
 
-## Getting updates
+# Getting updates
 
 First of all, you'll need your bot's token. If you don't have one already,
-create one with [BotFather] and it will give you the token.
+create one with [BotFather] and it will give you the token. We'll assume you
+set it in the environment as `BOT_TOKEN`.
 
 Once you're done with `Cargo.toml` and the token, open `src/main.rs`. First, in
-`main`, we'll get our token from the envionment. We'll assume it's in
-`BOT_TOKEN`:
+`main`, we'll get our token from the envionment:
 
 ```rust
 let token = std::env::var("BOT_TOKEN").unwrap();
 ```
 
-Then, we'll create a new `Bot`. We'll add a `use` so the code looks a little
+Next, we'll create a new `Bot`. We'll add a `use` so the code looks a little
 better:
 
 ```rust
@@ -54,7 +54,7 @@ Our bot is going to listen to _text_ messages. So, let's add a listener:
 
 ```rust
 bot.on_message(|context| {
-    println!("Someone sent a message!");
+    println!("Someone sent me a message!");
 });
 ```
 
@@ -68,18 +68,18 @@ to updates. This can be done in two ways, and polling is the simplest one, so
 let's use it:
 
 ```rust
-bot.start_polling();
+bot.polling().start();
 ```
 
 Now run `cargo run` and try to send your bot a message (and ignore the
 compiler's warnings for now). It won't reply you yet, but you'll see a message
 in your terminal that it received a message!
 
-## Processing updates and sending a reply
+# Processing updates and sending a reply
 
-So we already receive updates, but how do we _process_ them? It's fairly easy.
-Remember `context`? That's where updates are coming to. To get the text of the
-message, we need to use `context.message`. Let's print it:
+We can already receive updates, but how do we _process_ them? It's easy if you
+try: remember `context`? That's where updates are coming to. To get the text of
+the message, we need to use `context.message`. Let's print it:
 
 ```rust
 bot.on_message(|context| {
@@ -87,7 +87,7 @@ bot.on_message(|context| {
 });
 ```
 
-Now try it out. You will see the reply.
+Now try it out. You will see the reply in your terminal.
 
 Let's send a reply. First, we'll construct it with
 `context.send_message_in_reply`:
@@ -96,13 +96,13 @@ Let's send a reply. First, we'll construct it with
 use tbot::prelude::*;
 // ...
 let reply = context
-  .send_message_in_reply(format!("You sent me {}", context.message))
+  .send_message_in_reply(&format!("You sent me {}", context.message))
   .into_future()
   .map_err(|error| println!("Whops, got an error: {:#?}", error));
 ```
 
 Note that we brought the prelude into the scope — calling `map_err` requires
-`Future` to be in the scope, which we added to the prelude.
+`Future` to be in the scope, and `tbot` has it in its prelude.
 
 `context.send_message_in_reply` will construct a message with the given text
 with a reply to that message. Because methods have optional fields, they are
@@ -119,14 +119,14 @@ tbot::spawn(reply);
 Though `tbot::spawn` calls `tokio::spawn`, `tbot`'s function lets a future's
 `Item` be anything: it will map it to `()` under the hood. This behavior is
 pretty convinient because you won't need to process the response of many
-methods, like in our case — thuogh we might `map` the response and do something
-with the returned message, we don't care about it in this case.
+methods, like in our case — we might `map` the response and do something
+with the returned message, but we don't care about it in this case.
 
 Run your bot again. Now it will reply you.
 
-But we actually want a math bot, not an echo one! So let's implement it now.
+But we actually want a math bot, not an echo one! Let's implement it now.
 
-## Doing math
+# Doing math
 
 We're going to use `meval` so we won't need to do math ourselves.
 
@@ -149,19 +149,19 @@ bot.on_message(|context| {
 });
 ```
 
-Note: we wrap the result in Markdown's backticks, so it may be easier to copy
-the result in some clients (e.g. on Android). So we added
-`.parse_mode(Markdown)` before turning the method struct into `Future`.
+We wrap the result in Markdown's backticks, so it may be easier to copy
+the result in some clients (e.g. on Android). So we're calling
+`.parse_mode(Markdown)` before turning the method into a `Future`.
 
 Now the bot will evaluate experessions it receives. Try it out!
 
-## Inline mode
+# Inline mode
 
-Now we're going to implement the inline mode. It's fairly easy.
+Now we're going to implement the inline mode. It isn't hard to do.
 
 First, ensure that your bot can accept inline updates. Go to [BotFather], choose
 your bot, click `Bot Settings` → `Inline Mode`. It's off by default, so turn it
-on if you didn't do it yet.
+on if you haven't done it yet.
 
 Next, we'll add another handler:
 
@@ -197,7 +197,7 @@ bot.on_inline(|context| {
 
     let reply = context.answer_inline_query([
         Article::new(
-            id.to_string(),
+            &id.to_string(),
             title,
             Text::new(&message).parse_mode(Markdown),
         ),
@@ -221,9 +221,10 @@ constant ID, shown results may fail to update as the user types.
 It also needs `InputMessageContent` which is divided into four types, and of all
 of them we only need `Text`.
 
-Now we get the request, then send it. And voila! Your bot now can work inlinely.
+Now we calculate the result, then send it. And voila! Your bot now can work
+inlinely.
 
-## What's next?
+# What's next?
 
 Once you've read this tutorial, you're familiar with `tbot`'s design, and you
 can start writing your own bots. You may want to check our
@@ -233,6 +234,6 @@ to fill an issue on [our GitLab repository][gitlab].
 
 [BotFather]: https://t.me/BotFather
 [design]: ./Design-principles
-[howto]: ./How-to
+[howto]: ./How-to's/Table-of-contents
 [documentation]: https://docs.rs/tbot
 [gitlab]: https://gitlab.com/snejugal/tbot
