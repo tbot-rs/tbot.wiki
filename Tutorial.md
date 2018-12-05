@@ -96,9 +96,9 @@ Let's send a reply. First, we'll construct it with
 use tbot::prelude::*;
 // ...
 let reply = context
-  .send_message_in_reply(&format!("You sent me {}", context.message))
-  .into_future()
-  .map_err(|error| println!("Whops, got an error: {:#?}", error));
+    .send_message_in_reply(&format!("You sent me {}", context.message))
+    .into_future()
+    .map_err(|error| println!("Whops, got an error: {:#?}", error));
 ```
 
 Note that we brought the prelude into the scope — calling `map_err` requires
@@ -183,7 +183,7 @@ use tbot::types::{
 // ...
 let mut id: u32 = 0;
 
-bot.on_inline(|context| {
+bot.on_inline(move |context| {
     let (title, message) = match meval::eval_str(context.message) {
         Ok(result) => (
             result.to_string(),
