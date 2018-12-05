@@ -40,7 +40,7 @@ const CHAT: i64 = 0;
 let mut bot = Bot::new(&token);
 
 bot.on_message(|context| {
-    let reply = bot
+    let reply = context.bot
         .send_message(CHAT, "Got someone's message")
         .into_future()
         .map_err(|error| eprintln!("Couldn't send a message: {:#}", error));
@@ -50,6 +50,8 @@ bot.on_message(|context| {
 
 bot.polling().start();
 ```
+
+Note that we used `context.bot` as `bot` was consumed by `bot.polling()`.
 
 If you're sending a message to a channel, you may use a `&str` instead of an
 `i64`:
