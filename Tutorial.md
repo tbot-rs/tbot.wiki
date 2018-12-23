@@ -21,12 +21,10 @@ meval = "0.2"
 We'll use `meval` to evaluate math expressions. To work with Telegram Bots API,
 you'll only need `tbot`. This is one of [our design principles][design].
 
-<!--
-  TODO: Once the post appears, add a link to it. We think that tbot will
-  only be done when Rust 2018 is already out.
--->
-> We assume you're using Rust 2018. If you don't know about it, read
+> We assume you're using [Rust 2018]. If you don't know about it, read
 > the Rust team's introduction on their blog.
+
+[Rust 2018]: https://blog.rust-lang.org/2018/12/06/Rust-1.31-and-rust-2018.html
 
 # Getting updates
 
@@ -35,19 +33,13 @@ create one with [BotFather] and it will give you the token. We'll assume you
 set it in the environment as `BOT_TOKEN`.
 
 Once you're done with `Cargo.toml` and the token, open `src/main.rs`. First, in
-`main`, we'll get our token from the envionment:
-
-```rust
-let token = std::env::var("BOT_TOKEN").unwrap();
-```
-
-Next, we'll create a new `Bot`. We'll add a `use` so the code looks a little
-better:
+`main`, we will create our bot with the token in the `BOT_TOKEN` environment
+variable:
 
 ```rust
 use tbot::Bot;
 // ...
-let mut bot = Bot::new(&token);
+let mut bot = Bot::from_env("BOT_TOKEN");
 ```
 
 Our bot is going to listen to _text_ messages. So, let's add a listener:
@@ -98,7 +90,7 @@ use tbot::prelude::*;
 let reply = context
     .send_message_in_reply(&format!("You sent me {}", context.message))
     .into_future()
-    .map_err(|error| println!("Whops, got an error: {:#?}", error));
+    .map_err(|error| eprintln!("Whops, got an error: {:#?}", error));
 ```
 
 Note that we brought the prelude into the scope — calling `map_err` requires
@@ -107,7 +99,7 @@ Note that we brought the prelude into the scope — calling `map_err` requires
 `context.send_message_in_reply` will construct a message with the given text
 with a reply to that message. Because methods have optional fields, they are
 set with chained methods. Once you finish building a message, you must call
-`into_future` on it. Then you _must_ handle erros that may happen during
+`into_future` on it. Then you _must_ handle errors that may happen during
 sending the method. After that, we need to run the future. We're going to call
 `tbot::spawn`:
 
@@ -134,16 +126,16 @@ We're going to use `meval` so we won't need to do math ourselves.
 use tbot::types::ParseMode::Markdown;
 
 bot.on_message(|context| {
-    // context is actually a reference, and anything in it is a reference too
-    let message = match meval::eval_str(context.message) {
+    let message = match meval::eval_str(&context.message) {
         Ok(result) => format!("= `{}`", result),
-        Err(_) => "Whops, I couldn't evaluate your expression :(".to_string(),
+        Err(_) => "Whops, I couldn't evaluate your expression :(".into(),
     };
 
-    let reply = context.send_message_in_reply(&message)
+    let reply = context
+        .send_message_in_reply(&message)
         .parse_mode(Markdown)
         .into_future()
-        .map_err(|error| println!("Whops, got an error: {:#?}", error))
+        .map_err(|error| eprintln!("Whops, got an error: {:#?}", error));
 
     tbot::spawn(reply);
 });
@@ -184,24 +176,25 @@ use tbot::types::{
 let mut id: u32 = 0;
 
 bot.on_inline(move |context| {
-    let (title, message) = match meval::eval_str(context.message) {
+    let (title, message) = match meval::eval_str(&context.message) {
         Ok(result) => (
-            result.to_string(),
+            result.into(),
             format!("`{} = {}`", context.message, result),
         ),
         Err(_) => (
-            "Whops...".to_string(),
-            "I couldn't evaluate your expression :(".to_string(),
+            "Whops...".into(),
+            "I couldn't evaluate your expression :(".into(),
         ),
     };
 
-    let reply = context.answer_inline_query([
-        Article::new(
-            &id.to_string(),
-            title,
-            Text::new(&message).parse_mode(Markdown),
-        ),
-    ])
+    let reply = context
+        .answer_inline_query([
+            Article::new(
+                &id.to_string(),
+                &title,
+                Text::new(&message).parse_mode(Markdown),
+            ),
+        ])
         .into_future()
         .map_err(|err| eprintln!("Whops, got an error: {:#?}", err));
 
@@ -214,15 +207,17 @@ bot.on_inline(move |context| {
 We pass _a slice_ to `context.answer_inline_query` of `InineQueryResult`s. It
 splits into 20 (at the time of writing this tutorial) variants, but we only need
 one — `Article`. We need to pass an ID, so we created the `id` variable with
-the initial value of `0u32`. When we answer, we stringify `id` to pass it as an
-ID (as Telegram requires), and later we increment it. If you simply send a
+the initial value of `0: u32`. When we answer, we stringify `id` to pass it as
+an ID (as Telegram requires), and later we increment it. If you simply send a
 constant ID, shown results may fail to update as the user types.
 
 It also needs `InputMessageContent` which is divided into four types, and of all
 of them we only need `Text`.
 
 Now we calculate the result, then send it. And voila! Your bot now can work
-inlinely.
+inlinely. if you need it, here's the complete [code].
+
+[code]: https://gitlab.com/SnejUgal/tbot/blob/master/examples/tutorial.rs
 
 # What's next?
 
