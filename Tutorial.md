@@ -21,8 +21,8 @@ meval = "0.2"
 We'll use `meval` to evaluate math expressions. To work with Telegram Bots API,
 you'll only need `tbot`. This is one of [our design principles][design].
 
-> We assume you're using [Rust 2018]. If you don't know about it, read
-> the Rust team's introduction on their blog.
+> We assume you're using Rust 2018. If you don't know about it, read
+> the Rust team's [introduction on their blog][Rust 2018].
 
 [Rust 2018]: https://blog.rust-lang.org/2018/12/06/Rust-1.31-and-rust-2018.html
 
@@ -215,7 +215,7 @@ It also needs `InputMessageContent` which is divided into four types, and of all
 of them we only need `Text`.
 
 Now we calculate the result, then send it. And voila! Your bot now can work
-inlinely. if you need it, here's the complete [code].
+inlinely. If you need it, here's the complete [code].
 
 [code]: https://gitlab.com/SnejUgal/tbot/blob/master/examples/tutorial.rs
 
