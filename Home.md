@@ -8,5 +8,5 @@ In this wiki, you can find:
 API reference can be found on *[docs.rs]*.
 
 [tutorial]: ./Tutorial
-[How-to guides]: ./How-to-guides
+[How-to guides]: ./How-to
 [docs.rs]: https://docs.rs/tbot
