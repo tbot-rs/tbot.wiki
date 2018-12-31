@@ -1,5 +1,4 @@
-We'll look into different ways to send a message depending on your needs. We'll
-assume you have your bot's token in `token`.
+We'll look into different ways to send a message depending on your needs.
 
 # Replying in the same chat
 
@@ -7,11 +6,11 @@ If you received a message in a chat and you want to send a response, use
 `context.send_message`.
 
 ```rust
-use tbot::{Bot, prelude::*};
+use tbot::{prelude::*, Bot};
 
-let mut bot = Bot::new(&token);
+let mut bot = Bot::from_env("BOT_TOKEN");
 
-bot.on_message(|context| {
+bot.on_text(|context| {
     let reply = context
         .send_message("Got your message")
         .into_future()
@@ -32,14 +31,14 @@ attachments, like `send_photo`.
 To send a message in another chat, you'll need to use [`Bot::send_message`]:
 
 ```rust
-use tbot::{Bot, prelude::*};
+use tbot::{prelude::*, Bot};
 
 // Use the ID you need
 const CHAT: i64 = 0;
 
-let mut bot = Bot::new(&token);
+let mut bot = Bot::from_env("BOT_TOKEN");
 
-bot.on_message(|context| {
+bot.on_text(|context| {
     let reply = context.bot
         .send_message(CHAT, "Got someone's message")
         .into_future()
@@ -73,12 +72,12 @@ use tbot::{methods::SendMessage, prelude::*};
 const CHAT: i64 = 0;
 
 let request = SendMessage::new(
-    &token,
+    env!("BOT_TOKEN"),
     CHAT,
     "Hello world, hope you're listening...",
 )
-    .into_future()
-    .map_err(|error| eprintln!("Couldn't send a message: {:#?}", error));
+.into_future()
+.map_err(|error| eprintln!("Couldn't send a message: {:#?}", error));
 
 tbot::run(request);
 ```
