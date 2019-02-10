@@ -37,7 +37,7 @@ After you set up a proxy, you can proceed to the [next step].
 
 [self signed]: https://core.telegram.org/bots/self-signed
 [setWebhook]: https://core.telegram.org/bots/api#setwebhook
-[next step]: #setting-up-tbot
+[next step]: #preparing-tbot
 [why?]: #why-wont-tbot-support-https
 
 # Preparing `tbot`
