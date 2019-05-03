@@ -1,12 +1,20 @@
 We're going to write a bot that can evaluate math expressions and send the
-result in chats and inlinely.
+result in chats and inlinely. You'll need to:
+
+- [Be friends with Rust][book];
+- Know about [Rust 2018];
+- Have basic knowledge of [asynchromous programming in Rust][async].
+
+[book]: https://doc.rust-lang.org/book/index.html
+[Rust 2018]: https://blog.rust-lang.org/2018/12/06/Rust-1.31-and-rust-2018.html
+[async]: https://tokio.rs/docs/overview/
 
 # Installing `tbot`
 
 Create a new crate:
 
 ```bash
-cargo new tbot-example --bin
+cargo new tbot-example
 cd tbot-example
 ```
 
@@ -14,17 +22,12 @@ In your `Cargo.toml`, add this:
 
 ```toml
 [dependencies]
-tbot = "0.1.0"
+tbot = "0.1"
 meval = "0.2"
 ```
 
 We'll use `meval` to evaluate math expressions. To work with Telegram Bots API,
 you'll only need `tbot`. This is one of [our design principles][design].
-
-> We assume you're using Rust 2018. If you don't know about it, read
-> the Rust team's [introduction on their blog][Rust 2018].
-
-[Rust 2018]: https://blog.rust-lang.org/2018/12/06/Rust-1.31-and-rust-2018.html
 
 # Getting updates
 
@@ -37,49 +40,49 @@ Once you're done with `Cargo.toml` and the token, open `src/main.rs`. First, in
 variable:
 
 ```rust
-use tbot::Bot;
-// ...
-let mut bot = Bot::from_env("BOT_TOKEN");
+let mut bot = tbot::bot!("BOT_TOKEN");
 ```
+
+> The `bot!` macro allows extracting the variable _at compile time_. You can
+> replace it with `tbot::Bot::from_env` if you want to extract it _at runtime_.
 
 Our bot is going to listen to _text_ messages. So, let's add a listener:
 
 ```rust
-bot.on_message(|context| {
+bot.text(|_context| {
     println!("Someone sent me a message!");
 });
 ```
 
-That's why we need `mut` on `bot`: under the hood, `on_message` will push the
+That's why we need `mut` on `bot`: under the hood, `text` will push the
 handler in `bot`'s internal `Vec`. That's a trade-off for a really convenient
 update subscription mechanism; see [our design principles][design] for more.
 We'll learn about `context` a bit later.
 
 Though we added a listener, one thing is missing: we need to actually listen
-to updates. This can be done in two ways, and polling is the simplest one, so
-let's use it:
+to updates (messages are a subset of updates). This can be done with webhooks
+or polling. Polling is simpler, so let's use it:
 
 ```rust
 bot.polling().start();
 ```
 
-Now run `cargo run` and try to send your bot a message (and ignore the
-compiler's warnings for now). It won't reply you yet, but you'll see a message
-in your terminal that it received a message!
+Now run `cargo run` and try to send your bot a message. It won't reply you yet,
+but you'll see a message in your terminal that it received a message!
 
 # Processing updates and sending a reply
 
 We can already receive updates, but how do we _process_ them? It's easy if you
 try: remember `context`? That's where updates are coming to. To get the text of
-the message, we need to use `context.message`. Let's print it:
+the message, we need to use `context.text`. Let's print it:
 
 ```rust
-bot.on_message(|context| {
-    println!("What is {}?", context.message);
+bot.text(|context| {
+    println!("What is {}?", context.text);
 });
 ```
 
-Now try it out. You will see the reply in your terminal.
+Now try it out. You will see your messages in the terminal.
 
 Let's send a reply. First, we'll construct it with
 `context.send_message_in_reply`:
@@ -88,9 +91,11 @@ Let's send a reply. First, we'll construct it with
 use tbot::prelude::*;
 // ...
 let reply = context
-    .send_message_in_reply(&format!("You sent me {}", context.message))
+    .send_message_in_reply(&format!("You sent me {}", context.text))
     .into_future()
-    .map_err(|error| eprintln!("Whops, got an error: {:#?}", error));
+    .map_err(|error| {
+        dbg!(error);
+    });
 ```
 
 Note that we brought the prelude into the scope — calling `map_err` requires
@@ -100,23 +105,23 @@ Note that we brought the prelude into the scope — calling `map_err` requires
 with a reply to that message. Because methods have optional fields, they are
 set with chained methods. Once you finish building a message, you must call
 `into_future` on it. Then you _must_ handle errors that may happen during
-sending the method. After that, we need to run the future. We're going to call
-`tbot::spawn`:
+sending the method. After that, we need to run the future to send the reply.
+We're going to call `tbot::spawn`:
 
 ```rust
 // ...
 tbot::spawn(reply);
 ```
 
-Though `tbot::spawn` calls `tokio::spawn`, `tbot`'s function lets a future's
-`Item` be anything: it will map it to `()` under the hood. This behavior is
-pretty convinient because you won't need to process the response of many
-methods, like in our case — we might `map` the response and do something
-with the returned message, but we don't care about it in this case.
+> Though `tbot::spawn` calls `tokio::spawn`, `tbot`'s function lets a future's
+> `Item` be anything: it will map it to `()` under the hood. This behavior is
+> pretty convinient because you won't need to process the response of many
+> methods, like in our case — we might `map` the response and do something
+> with the returned message, but we don't care about it in this case.
 
 Run your bot again. Now it will reply you.
 
-But we actually want a math bot, not an echo one! Let's implement it now.
+But we actually want a math bot, not an echo one! Let's do it now.
 
 # Doing math
 
@@ -125,8 +130,8 @@ We're going to use `meval` so we won't need to do math ourselves.
 ```rust
 use tbot::types::ParseMode::Markdown;
 
-bot.on_message(|context| {
-    let message = match meval::eval_str(&context.message) {
+bot.text(|context| {
+    let message = match meval::eval_str(&context.text) {
         Ok(result) => format!("= `{}`", result),
         Err(_) => "Whops, I couldn't evaluate your expression :(".into(),
     };
@@ -135,7 +140,9 @@ bot.on_message(|context| {
         .send_message_in_reply(&message)
         .parse_mode(Markdown)
         .into_future()
-        .map_err(|error| eprintln!("Whops, got an error: {:#?}", error));
+        .map_err(|error| {
+            dbg!(error);
+        });
 
     tbot::spawn(reply);
 });
@@ -158,11 +165,11 @@ on if you haven't done it yet.
 Next, we'll add another handler:
 
 ```rust
-bot.on_inline(|context| ());
+bot.inline(|_context| ());
 ```
 
 Note that for inline handlers, `context` is completely different, but we'll get
-through this. Instead of `context.message`, we need to use `context.query`.
+through this. Instead of `context.text`, we need to use `context.query`.
 Instead of `context.send_message_in_reply`, we need to use
 `context.answer_inline_query`. Through replacing the first one is easy,
 the second isn't.
@@ -175,11 +182,11 @@ use tbot::types::{
 // ...
 let mut id: u32 = 0;
 
-bot.on_inline(move |context| {
-    let (title, message) = match meval::eval_str(&context.message) {
+bot.inline(move |context| {
+    let (title, message) = match meval::eval_str(&context.query) {
         Ok(result) => (
             result.into(),
-            format!("`{} = {}`", context.message, result),
+            format!("`{} = {}`", context.query, result),
         ),
         Err(_) => (
             "Whops...".into(),
@@ -196,7 +203,9 @@ bot.on_inline(move |context| {
             ),
         ])
         .into_future()
-        .map_err(|err| eprintln!("Whops, got an error: {:#?}", err));
+        .map_err(|error| {
+            dbg!(error);
+        });
 
     id += 1;
 
@@ -207,9 +216,10 @@ bot.on_inline(move |context| {
 We pass _a slice_ to `context.answer_inline_query` of `InineQueryResult`s. It
 splits into 20 (at the time of writing this tutorial) variants, but we only need
 one — `Article`. We need to pass an ID, so we created the `id` variable with
-the initial value of `0: u32`. When we answer, we stringify `id` to pass it as
-an ID (as Telegram requires), and later we increment it. If you simply send a
-constant ID, shown results may fail to update as the user types.
+the initial value of `0: u32` and move it to our closure. When we answer, we
+stringify `id` to pass it as an ID (as Telegram requires), and later we
+increment it. If you simply send a constant ID, shown results may fail to update
+as the user types.
 
 It also needs `InputMessageContent` which is divided into four types, and of all
 of them we only need `Text`.
@@ -225,10 +235,10 @@ Once you've read this tutorial, you're familiar with `tbot`'s design, and you
 can start writing your own bots. You may want to check our
 [`How-to` guides][howto] if you need or refer to our [documentation] to look up
 how to use several methods or construct some types. If you get stuck, feel free
-to fill an issue on [our GitLab repository][gitlab].
+to ask your question in [our group on Telegram][group].
 
 [BotFather]: https://t.me/BotFather
 [design]: ./Design-principles
 [howto]: ./How-to's/Table-of-contents
 [documentation]: https://docs.rs/tbot
-[gitlab]: https://gitlab.com/snejugal/tbot
+[group]: https://t.me/tbot_group
