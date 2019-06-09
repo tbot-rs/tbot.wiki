@@ -111,8 +111,8 @@ you make a request. How would a good library solve this? One way is this:
 
 ```rust
 let button = InlineKeyboardButton::new(
-  "Rust good",
-  InlineButtonType::Callback("rust_good"),
+    "Rust good",
+    InlineButtonType::Callback("rust_good"),
 );
 ```
 
@@ -142,7 +142,7 @@ tokio::run(me);
 ```
 
 And we expect that rewriting this snippet with `async`/`await` like this
-requires no changes in `tbot`:
+requires no changes to `tbot`'s codebase:
 
 ```rust
 let bot = tbot::bot!("BOT_TOKEN");
