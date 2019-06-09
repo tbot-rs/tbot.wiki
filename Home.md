@@ -10,4 +10,4 @@ API reference can be found on *[docs.rs]*.
 [tutorial]: ./Tutorial
 [How-to guides]: ./How-to
 [docs.rs]: https://docs.rs/tbot
-[design philosophy]: ./Design-philosophy.md
+[design philosophy]: ./Design-philosophy
