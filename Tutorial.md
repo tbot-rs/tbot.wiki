@@ -26,7 +26,7 @@ tbot = "0.1"
 meval = "0.2"
 ```
 
-We'll use `meval` to evaluate math expressions. To work with Telegram Bots API,
+We'll use [`meval`] to evaluate math expressions. To work with the Bots API,
 you'll only need `tbot`. This is [our design philosophy][design].
 
 # Getting updates
@@ -43,13 +43,14 @@ variable:
 let mut bot = tbot::bot!("BOT_TOKEN").event_loop();
 ```
 
-> The `bot!` macro allows extracting the variable _at compile time_. You can
-> replace it with `tbot::Bot::from_env` if you want to extract it _at runtime_.
+> The [`bot!`] macro allows extracting the variable _at compile time_. You can
+> replace it with [`tbot::Bot::from_env`] if you want to extract it
+> _at runtime_.
 
-Using the `bot!` macro, we create a [`Bot`]. However, to configure handlers
+Using the [`bot!`] macro, we create a [`Bot`]. However, to configure handlers
 and run them, we need to create an [`EventLoop`] using [`Bot::event_loop`].
 
-Our bot is going to listen to _text_ messages. So, let's add a listener:
+Our bot is going to listen to text messages. So, let's add a handler:
 
 ```rust
 bot.text(|_context| {
@@ -57,9 +58,9 @@ bot.text(|_context| {
 });
 ```
 
-That's why we need `mut` on `bot`: under the hood, `text` will push the
-handler in `bot`'s internal `Vec`. That's a trade-off for a really convenient
-update subscription mechanism. We'll learn about `context` a bit later.
+That's why we need `mut` on `bot`: [`EventLoop::text`] pushes the handler in
+`bot`'s internal `Vec`. That's a trade-off for a really convenient update
+subscription mechanism. We'll learn about `context` a bit later.
 
 Though we added a listener, one thing is missing: we need to actually listen
 to updates (messages are a subset of updates). This can be done with webhooks
@@ -84,13 +85,13 @@ bot.text(|context| {
 });
 ```
 
-> Note: `context.text` is of the `types::Text` type which also has the
+> Note: `context.text` is of the [`types::Text`] type which also has the
 > `entities` field for entities in the message.
 
 Now try it out. You will see your messages in the terminal.
 
 Let's send a reply. First, we'll construct it with
-`context.send_message_in_reply`:
+[`context.send_message_in_reply`]:
 
 ```rust
 use tbot::prelude::*;
@@ -103,34 +104,35 @@ let reply = context
     });
 ```
 
-Note that we brought the prelude into the scope — the `into_future` and 
-`map_err` methods come from the `IntoFuture` and `Future` traits respectively.
+Note that we brought the prelude into the scope — the [`into_future`] and 
+[`map_err`] methods come from the [`IntoFuture`] and [`Future`] traits
+respectively.
 
-`context.send_message_in_reply` will construct a message with the given text
+[`context.send_message_in_reply`] will construct a message with the given text
 with a reply to that message. Because methods have optional fields, they are
 set with chained methods. Once you finish building a message, you must call
-`into_future` on it. Then you _must_ handle errors that may happen during
+[`into_future`] on it. Then you _must_ handle errors that may happen during
 sending the method. After that, we need to run the future to send the reply.
-We're going to call `tbot::spawn`:
+We're going to call [`tbot::spawn`]:
 
 ```rust
 // ...
 tbot::spawn(reply);
 ```
 
-> Though `tbot::spawn` calls `tokio::spawn`, `tbot`'s function lets a future's
-> `Item` be anything: it will map it to `()` under the hood. This behavior is
-> pretty convinient because you won't need to process the response of many
-> methods, like in our case — we might `map` the response and do something
-> with the returned message, but we don't care about it in this case.
+> Though [`tbot::spawn`] calls [`tokio::spawn`], `tbot`'s function allows
+> `F::Item` to be anything: it will map it to `()` under the hood. This
+> behavior is pretty convinient because you won't need to process the response
+> of many methods, like in our case — we might `map` the response and do
+> something with the returned message, but we don't care about it in this case.
 
-Run your bot again. Now it will reply you.
+Now you can run your bot again, and it will reply you.
 
 But we actually want a math bot, not an echo one! Let's do it now.
 
 # Doing math
 
-We're going to use `meval` so we won't need to do math ourselves.
+We're going to use [`meval`] so we won't need to do math ourselves.
 
 ```rust
 use tbot::types::ParseMode::Markdown;
@@ -154,8 +156,8 @@ bot.text(|context| {
 ```
 
 We wrap the result in Markdown's backticks, so it may be easier to copy
-the result in some clients (e.g. on Android). So we're calling
-`.parse_mode(Markdown)` before turning the method into a `Future`.
+the result in some clients (e.g. on Android). So we call the [`parse_mode`]
+methods with [`Markdown`] before turning the method into a [`Future`].
 
 Now the bot will evaluate experessions it receives. Try it out!
 
@@ -175,7 +177,7 @@ bot.inline(|_context| ());
 
 Note that for inline handlers, `context` is completely different, but we'll get
 through this. Instead of `context.text.value`, we need to use `context.query`.
-Instead of `context.send_message_in_reply`, we need to use
+Instead of [`context.send_message_in_reply`], we need to use
 `context.answer_inline_query`. Through replacing the first one is easy,
 the second isn't.
 
@@ -241,6 +243,23 @@ can start writing your own bots. You may want to check our
 [`How-to` guides][howto] if you need or refer to our [documentation] to look up
 how to use several methods or construct some types. If you get stuck, feel free
 to ask your question in [our group on Telegram][group].
+
+[`Bot`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html
+[`Bot::event_loop`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.event_loop
+[`bot!`]: https://docs.rs/tbot/0.1/tbot/macro.bot.html
+[`context.send_message_in_reply`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatActions.html#method.send_message_in_reply
+[`EventLoop`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html
+[`EventLoop::text`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html#method.text
+[`Future`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html
+[`IntoFuture`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html
+[`into_future`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html#tymethod.into_future
+[`map_err`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html#method.map_err
+[`Markdown`]: https://docs.rs/tbot/0.1/tbot/types/enum.ParseMode.html#variant.Markdown
+[`meval`]: https://docs.rs/meval/0.2
+[`parse_mode`]: https://docs.rs/tbot/0.1/tbot/methods/stuct.SendMessage.html#method.parse_mode
+[`tbot::spawn`]: https://docs.rs/tbot/0.1/tbot/fn.spawn.html
+[`tokio::spawn`]: https://docs.rs/tokio/0.1/tokio/executor/fn.spawn.html
+[`types::Text`]: https://docs.rs/tbot/0.1/tbot/types/struct.Text.html
 
 [BotFather]: https://t.me/BotFather
 [design]: ./Design-philosophy
