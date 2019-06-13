@@ -39,7 +39,6 @@ After you set up a proxy, you can proceed to the [next step].
 [self signed]: https://core.telegram.org/bots/self-signed
 [setWebhook]: https://core.telegram.org/bots/api#setwebhook
 [next step]: #preparing-tbot
-[why]: #why-doesnt-tbot-support-https
 
 # Preparing `tbot`
 
@@ -81,7 +80,7 @@ bot
 
 Now you can start your bot, and it will use webhooks. Hooray!
 
-[`Webhook::certificate`]: https://docs.rs/tbot/0.1.0/struct.Webhook#method.certificate
+[`Webhook::certificate`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.Webhook.html#method.certificate
 
 # Notes
 
@@ -94,5 +93,5 @@ Now you can start your bot, and it will use webhooks. Hooray!
   [`Webhook::ip`].
 - `tbot` always listens only to POST requests to `/`.
 
-[`Webhook::ip`]: https://docs.rs/tbot/0.1.0/struct.Webhook#method.ip
+[`Webhook::ip`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.Webhook.html#method.ip
 
