@@ -1,4 +1,4 @@
-We'll look into ways to set up webhooks for your bot built with `tbot`, for both
+We'll look into ways to set up webhooks for your bot made with `tbot`, for both
 testing on your local machine and running on your server. Note that the first
 steps are general and applicable not only to `tbot`.
 
@@ -26,19 +26,20 @@ of code.
 
 After this, you'll need to set up a reverse proxy between Telegram and `tbot`.
 This is needed because Telegram sends updates only over HTTPS, while `tbot`
-does not support HTTPS ([why?]). The proxy must accept Telegram's requests,
-redirect it to `tbot`'s server over HTTP, accept `tbot`'s response, and send it
-back to Telegram over HTTPS. You can do this with `nginx`, but you may use
-whatever you want. Do not forget the port the proxy will redirect requests to,
-you'll need it to set up `tbot`. Remember that the proxy must listen on one of
-these ports: `443`, `80`, `88`, `8443`, as per [docs][setWebhook].
+does not support HTTPS (yet — we're planning to!). The proxy must accept
+Telegram's requests, redirect it to `tbot`'s server over HTTP, accept `tbot`'s
+response, and send it back to Telegram over HTTPS. You can do this with `nginx`,
+but you may use whatever you want. Do not forget the port that the proxy will
+redirect requests to, you'll need it to set up `tbot`. Remember that the proxy
+must listen on one of these ports: `443`, `80`, `88`, `8443`,
+as per [docs][setWebhook], while `tbot` can run on any port.
 
 After you set up a proxy, you can proceed to the [next step].
 
 [self signed]: https://core.telegram.org/bots/self-signed
 [setWebhook]: https://core.telegram.org/bots/api#setwebhook
 [next step]: #preparing-tbot
-[why?]: #why-wont-tbot-support-https
+[why]: #why-doesnt-tbot-support-https
 
 # Preparing `tbot`
 
@@ -46,10 +47,8 @@ Now it's time to tell `tbot` to use webhooks. Most probably, you already have
 something like this:
 
 ```rust
-use tbot::*;
-
 fn main() {
-  let mut bot = Bot::new();
+  let mut bot = tbot::bot!("BOT_TOKEN").event_loop();
   // ...
   bot.polling().start();
 }
@@ -61,10 +60,8 @@ to which Telegram's requests will be redirected. Given that they're in
 so your code looks like this:
 
 ```rust
-use tbot::*;
-
 fn main() {
-  let mut bot = Bot::new();
+  let mut bot = tbot::bot!("BOT_TOKEN").event_loop();
   // ...
   bot.webhook(URL, PORT).start();
 }
@@ -89,7 +86,7 @@ Now you can start your bot, and it will use webhooks. Hooray!
 # Notes
 
 - If you have set a polling error handler, then you won't need it with
-  webhooks. These are  _polling_ errors, after all.
+  webhooks. These are _polling_ errors, after all.
 - If `tbot` encounters an error while setting webhooks, it will simply panic,
   as we consider those unrecoverable errors. There will be an error message
   explaining what exactly went wrong.
@@ -99,13 +96,3 @@ Now you can start your bot, and it will use webhooks. Hooray!
 
 [`Webhook::ip`]: https://docs.rs/tbot/0.1.0/struct.Webhook#method.ip
 
-# Why won't `tbot` support HTTPS?
-
-We're not against supporting HTTPS, we believe it would only make things easier
-for bot developers. The reason is simple: `hyper` does not support it out of the
-box, `actix-web` seems overhead to us (change our minds), and implementing HTTPS
-support on our own is definetely out of `tbot`'s scope. If you know how to
-support HTTPS (preferably without pulling other crates than `tbot` already
-pulls), feel free to open a merge request on [our GitLab].
-
-[our Gitlab]: https://gitlab.com/snejugal/tbot
