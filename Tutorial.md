@@ -103,7 +103,8 @@ let reply = context
     });
 ```
 
-Note that we brought the prelude into the scope — the `into_future` and `map_err` methods come from the `IntoFuture` and `Future` traits respectively.
+Note that we brought the prelude into the scope — the `into_future` and 
+`map_err` methods come from the `IntoFuture` and `Future` traits respectively.
 
 `context.send_message_in_reply` will construct a message with the given text
 with a reply to that message. Because methods have optional fields, they are
