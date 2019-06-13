@@ -14,8 +14,8 @@ result in chats and inlinely. You'll need to:
 Create a new crate:
 
 ```bash
-cargo new tbot-example
-cd tbot-example
+cargo new tbot_example
+cd tbot_example
 ```
 
 In your `Cargo.toml`, add this:
@@ -27,7 +27,7 @@ meval = "0.2"
 ```
 
 We'll use `meval` to evaluate math expressions. To work with Telegram Bots API,
-you'll only need `tbot`. This is one of [our design principles][design].
+you'll only need `tbot`. This is [our design philosophy][design].
 
 # Getting updates
 
@@ -40,11 +40,14 @@ Once you're done with `Cargo.toml` and the token, open `src/main.rs`. First, in
 variable:
 
 ```rust
-let mut bot = tbot::bot!("BOT_TOKEN");
+let mut bot = tbot::bot!("BOT_TOKEN").event_loop();
 ```
 
 > The `bot!` macro allows extracting the variable _at compile time_. You can
 > replace it with `tbot::Bot::from_env` if you want to extract it _at runtime_.
+
+Using the `bot!` macro, we create a [`Bot`]. However, to configure handlers
+and run them, we need to create an [`EventLoop`] using [`Bot::event_loop`].
 
 Our bot is going to listen to _text_ messages. So, let's add a listener:
 
@@ -56,8 +59,7 @@ bot.text(|_context| {
 
 That's why we need `mut` on `bot`: under the hood, `text` will push the
 handler in `bot`'s internal `Vec`. That's a trade-off for a really convenient
-update subscription mechanism; see [our design principles][design] for more.
-We'll learn about `context` a bit later.
+update subscription mechanism. We'll learn about `context` a bit later.
 
 Though we added a listener, one thing is missing: we need to actually listen
 to updates (messages are a subset of updates). This can be done with webhooks
@@ -67,20 +69,23 @@ or polling. Polling is simpler, so let's use it:
 bot.polling().start();
 ```
 
-Now run `cargo run` and try to send your bot a message. It won't reply you yet,
+Now, run `cargo run` and try to send your bot a message. It won't reply you yet,
 but you'll see a message in your terminal that it received a message!
 
 # Processing updates and sending a reply
 
 We can already receive updates, but how do we _process_ them? It's easy if you
 try: remember `context`? That's where updates are coming to. To get the text of
-the message, we need to use `context.text`. Let's print it:
+the message, we need to use `context.text.value`. Let's print it:
 
 ```rust
 bot.text(|context| {
-    println!("What is {}?", context.text);
+    println!("What is {}?", context.text.value);
 });
 ```
+
+> Note: `context.text` is of the `types::Text` type which also has the
+> `entities` field for entities in the message.
 
 Now try it out. You will see your messages in the terminal.
 
@@ -91,15 +96,14 @@ Let's send a reply. First, we'll construct it with
 use tbot::prelude::*;
 // ...
 let reply = context
-    .send_message_in_reply(&format!("You sent me {}", context.text))
+    .send_message_in_reply(&format!("You sent me {}", context.text.value))
     .into_future()
     .map_err(|error| {
         dbg!(error);
     });
 ```
 
-Note that we brought the prelude into the scope — calling `map_err` requires
-`Future` to be in the scope, and `tbot` has it in its prelude.
+Note that we brought the prelude into the scope — the `into_future` and `map_err` methods come from the `IntoFuture` and `Future` traits respectively.
 
 `context.send_message_in_reply` will construct a message with the given text
 with a reply to that message. Because methods have optional fields, they are
@@ -131,7 +135,7 @@ We're going to use `meval` so we won't need to do math ourselves.
 use tbot::types::ParseMode::Markdown;
 
 bot.text(|context| {
-    let message = match meval::eval_str(&context.text) {
+    let message = match meval::eval_str(&context.text.value) {
         Ok(result) => format!("= `{}`", result),
         Err(_) => "Whops, I couldn't evaluate your expression :(".into(),
     };
@@ -169,7 +173,7 @@ bot.inline(|_context| ());
 ```
 
 Note that for inline handlers, `context` is completely different, but we'll get
-through this. Instead of `context.text`, we need to use `context.query`.
+through this. Instead of `context.text.value`, we need to use `context.query`.
 Instead of `context.send_message_in_reply`, we need to use
 `context.answer_inline_query`. Through replacing the first one is easy,
 the second isn't.
@@ -238,7 +242,7 @@ how to use several methods or construct some types. If you get stuck, feel free
 to ask your question in [our group on Telegram][group].
 
 [BotFather]: https://t.me/BotFather
-[design]: ./Design-principles
+[design]: ./Design-philosophy
 [howto]: ./How-to's/Table-of-contents
 [documentation]: https://docs.rs/tbot
 [group]: https://t.me/tbot_group
