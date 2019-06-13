@@ -94,4 +94,3 @@ Now you can start your bot, and it will use webhooks. Hooray!
 - `tbot` always listens only to POST requests to `/`.
 
 [`Webhook::ip`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.Webhook.html#method.ip
-

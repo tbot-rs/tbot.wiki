@@ -104,7 +104,7 @@ let reply = context
     });
 ```
 
-Note that we brought the prelude into the scope — the [`into_future`] and 
+Note that we brought the prelude into the scope — the [`into_future`] and
 [`map_err`] methods come from the [`IntoFuture`] and [`Future`] traits
 respectively.
 
