@@ -85,7 +85,7 @@ bot.text(|context| {
 });
 ```
 
-> Note: `context.text` is of the [`types::Text`] type which also has the
+> Note: [`context.text`] is of the [`types::Text`] type which also has the
 > `entities` field for entities in the message.
 
 Now try it out. You will see your messages in the terminal.
@@ -96,11 +96,12 @@ Let's send a reply. First, we'll construct it with
 ```rust
 use tbot::prelude::*;
 // ...
+let message = format!("You sent me {}", context.text.value);
 let reply = context
-    .send_message_in_reply(&format!("You sent me {}", context.text.value))
+    .send_message_in_reply(&message)
     .into_future()
-    .map_err(|error| {
-        dbg!(error);
+    .map_err(|err| {
+        dbg!(err);
     });
 ```
 
@@ -135,7 +136,8 @@ But we actually want a math bot, not an echo one! Let's do it now.
 We're going to use [`meval`] so we won't need to do math ourselves.
 
 ```rust
-use tbot::types::ParseMode::Markdown;
+// We'll need to import another struct with the same name later
+use tbot::types::parameters::Text as ParseMode;
 
 bot.text(|context| {
     let message = match meval::eval_str(&context.text.value) {
@@ -144,11 +146,10 @@ bot.text(|context| {
     };
 
     let reply = context
-        .send_message_in_reply(&message)
-        .parse_mode(Markdown)
+        .send_message_in_reply(ParseMode::markdown(&message))
         .into_future()
-        .map_err(|error| {
-            dbg!(error);
+        .map_err(|err| {
+            dbg!(err);
         });
 
     tbot::spawn(reply);
@@ -156,8 +157,9 @@ bot.text(|context| {
 ```
 
 We wrap the result in Markdown's backticks, so it may be easier to copy
-the result in some clients (e.g. on Android). So we call the [`parse_mode`]
-methods with [`Markdown`] before turning the method into a [`Future`].
+the result in some clients (e.g. on Android). We need to tell Telegram to parse
+this message as Markdown, so, instead of passing a bare string, we wrap the
+message in [`Text`][parameters::Text], calling the [`Text::markdown`] method.
 
 Now the bot will evaluate experessions it receives. Try it out!
 
@@ -175,16 +177,15 @@ Next, we'll add another handler:
 bot.inline(|_context| ());
 ```
 
-Note that for inline handlers, `context` is completely different, but we'll get
-through this. Instead of `context.text.value`, we need to use `context.query`.
-Instead of [`context.send_message_in_reply`], we need to use
-`context.answer_inline_query`. Through replacing the first one is easy,
-the second isn't.
+Note that for inline handlers, the `context` is completely different, but we'll
+get through that. Instead of `context.text.value`, we need to use
+[`context.query`]. Instead of [`context.send_message_in_reply`], we need to use
+[`context.answer`]. Through replacing the first one is easy, the second isn't.
 
 ```rust
 use tbot::types::{
-    InlineQueryResult::Article,
-    InputMessageContent::Text,
+    inline_query::{self, result::Article},
+    input_message_content::Text,
 };
 // ...
 let mut id: u32 = 0;
@@ -192,7 +193,7 @@ let mut id: u32 = 0;
 bot.inline(move |context| {
     let (title, message) = match meval::eval_str(&context.query) {
         Ok(result) => (
-            result.into(),
+            result.to_string(),
             format!("`{} = {}`", context.query, result),
         ),
         Err(_) => (
@@ -201,65 +202,74 @@ bot.inline(move |context| {
         ),
     };
 
-    let reply = context
-        .answer_inline_query([
-            Article::new(
-                &id.to_string(),
-                &title,
-                Text::new(&message).parse_mode(Markdown),
-            ),
-        ])
-        .into_future()
-        .map_err(|error| {
-            dbg!(error);
-        });
-
     id += 1;
+
+    let id = id.to_string();
+    let content = Text::new(ParseMode::markdown(&message));
+    let article = Article::new(&title, content).description(&message);
+    let result = inline_query::Result::new(&id, article);
+    let answer = context.answer(&[result]).into_future().map_err(|err| {
+        dbg!(err);
+    });
 
     tbot::spawn(reply);
 });
 ```
 
-We pass _a slice_ to `context.answer_inline_query` of `InineQueryResult`s. It
-splits into 20 (at the time of writing this tutorial) variants, but we only need
-one — `Article`. We need to pass an ID, so we created the `id` variable with
-the initial value of `0: u32` and move it to our closure. When we answer, we
-stringify `id` to pass it as an ID (as Telegram requires), and later we
-increment it. If you simply send a constant ID, shown results may fail to update
-as the user types.
+First of all, we evaluate the requested expression. Then, we need to generate
+an ID: we simply declared `id: u32`, move it to our handler, increment it each
+time and convert it to a string (as the Telegram's API requies).
 
-It also needs `InputMessageContent` which is divided into four types, and of all
-of them we only need `Text`.
+Then we need to generate the result that we're going to send to Telegram.
+It's possible to show several results, but we only need only one — with the
+calculation result. We construct it step-by-step:
 
-Now we calculate the result, then send it. And voila! Your bot now can work
-inlinely. If you need it, here's the complete [code].
+1. `content` — this is what the user will send when they choose a result.
+   [`InputMessageContent`] is divided into four variants, and we construct the
+   [`Text`] variant.
+2. `article` — this is one kind of [`InlineQueryResult`]. It requires
+   a title and any kind of [`InputMessageContent`]. In addition, we set
+   its [`description`] to what we're going to send.
+3. `result` — the result itself. Construction requires an ID and any kind
+   of [`InlineQueryResult`].
+
+Finally, we call [`context.answer`] with a slice of one item, the `result`,
+convert it into a future and spawn it.
+
+Voila! Your bot now can work inlinely. If you need it, here's the complete
+[code].
 
 [code]: https://gitlab.com/SnejUgal/tbot/blob/master/examples/tutorial.rs
 
 # What's next?
 
-Once you've read this tutorial, you're familiar with `tbot`'s design, and you
-can start writing your own bots. You may want to check our
-[`How-to` guides][howto] if you need or refer to our [documentation] to look up
-how to use several methods or construct some types. If you get stuck, feel free
-to ask your question in [our group on Telegram][group].
+Now you're familiar with `tbot`, and you can start writing your own bots. You
+may want to check our [`How-to` guides][howto] if you need or refer to our
+[documentation] to look up how to use several methods or construct some types.
+If you get stuck, feel free to ask your question in
+[our group on Telegram][group].
 
 [`Bot`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html
 [`Bot::event_loop`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.event_loop
 [`bot!`]: https://docs.rs/tbot/0.1/tbot/macro.bot.html
+[`context.answer`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#method.answer
 [`context.send_message_in_reply`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatActions.html#method.send_message_in_reply
+[`context.text`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatActions.html#field.text
+[`context.query`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#field.query
 [`EventLoop`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html
 [`EventLoop::text`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html#method.text
 [`Future`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html
+[`InputMessageContent`]: https://docs.rs/tbot/0.1/tbot/types/input_message_content/enum.InputMessageContent.html
 [`IntoFuture`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html
 [`into_future`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html#tymethod.into_future
 [`map_err`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html#method.map_err
-[`Markdown`]: https://docs.rs/tbot/0.1/tbot/types/enum.ParseMode.html#variant.Markdown
 [`meval`]: https://docs.rs/meval/0.2
-[`parse_mode`]: https://docs.rs/tbot/0.1/tbot/methods/stuct.SendMessage.html#method.parse_mode
+[parameters::Text]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html
 [`tbot::spawn`]: https://docs.rs/tbot/0.1/tbot/fn.spawn.html
+[`Text`]: https://docs.rs/tbot/0.1/tbot/types/inline_message_content/struct.Text.html
+[`Text::markdown`]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html#method.markdown
 [`tokio::spawn`]: https://docs.rs/tokio/0.1/tokio/executor/fn.spawn.html
-[`types::Text`]: https://docs.rs/tbot/0.1/tbot/types/struct.Text.html
+[`types::Text`]: https://docs.rs/tbot/0.1/tbot/types/message/text/struct.Text.html
 
 [BotFather]: https://t.me/BotFather
 [design]: ./Design-philosophy
