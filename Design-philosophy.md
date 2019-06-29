@@ -5,12 +5,9 @@ should be:
 - Easy-to-use: `tbot` should abstract away the underlying parts of the API,
   so users of `tbot` can focus on the logic of their bot without knowing what's
   under the hood.
-
 - Type-safe: `tbot`'s API must be designed in such a way that prevents invalid
   type states and method arguments.
-  
 - Future-proof: `tbot`'s design must easily adapt for the future.
-
 - Fast: `tbot` must be memory-efficient, provide zero-cost abstractions
   and be parallelizable as much as possible.
 
@@ -18,20 +15,10 @@ Given this, `tbot`'s design implements several patterns and design decisions.
 
 # Modular design
 
-One part of `tbot` only has one purpose. For example,
+One part of `tbot` must have only one purpose. For example,
 [`methods::SendChatAction`] only does what the [`sendChatAction`] can do:
 sending one chat action. It won't send the chat action repeatedly, because
 the purpose of the [`methods`] module is to provide plain methods.
-
-One part of `tbot` must be usable independently from other parts. For example,
-one only needs to use the [`methods`] module to call any method.
-
-Whenever one part links to another part, the linkage must not be essential,
-and the linkage provides additional abstractions. For example, [`Bot`]
-implements the [`Methods`][trait.Methods] trait, which infers the bot's token
-from the implementor, so one can call methods using an instance of a [`Bot`].
-However, one can call methods without constructing a [`Bot`] but using
-the [`methods`] module directly.
 
 # Builder API
 
@@ -41,10 +28,10 @@ several optional arguments. It's much easier to set optional arguments with
 Builder API:
 
 ```rust
-use tbot::{methods::SendMessage, types::ParseMode::Markdown, prelude::*};
+use tbot::{types::parameters::Text, prelude::*};
 
-let message = SendMessage::new(TOKEN, CHAT_ID, "`tbot` is amazing!")
-    .parse_mode(Markdown)
+let bot = tbot::bot!("BOT_TOKEN");
+let message = bot.send_message(CHAT_ID, Text::markdown("`tbot` is amazing!"))
     .into_future()
     .map_err(|err| {
         dbg!(err);
@@ -56,9 +43,14 @@ tbot::run(message);
 than if you passed everything to the constructor:
 
 ```rust
-use tbot::{methods::SendMessage, types::ParseMode::Markdown, prelude::*};
+use tbot::{
+    methods::SendMessage,
+    types::parameters::ParseMode::Markdown,
+    prelude::*,
+};
 
-let message = SendMessage::new(
+let bot = tbot::bot!("BOT_TOKEN");
+let message = bot.send_message(
     TOKEN,
     CHAT_ID,
     "`tbot` is amazing!",
@@ -77,7 +69,7 @@ tbot::run(message);
 
 # Borrowing, not owning
 
-`tbot` must take ownership only when it is essential. For example, [`Bot`]
+`tbot` must take ownership only when it is essential. For example, [`Token`]
 takes ownership of the token because it needs to put the token in an `Arc`,
 and then passes it around when needed.
 
@@ -110,9 +102,9 @@ What if one doesn't call `callback_data` or a similar method? What if one calls
 you make a request. How would a good library solve this? One way is this:
 
 ```rust
-let button = InlineKeyboardButton::new(
+let button = inline::Button::new(
     "Rust good",
-    InlineButtonType::Callback("rust_good"),
+    inline::ButtonKind::Callback("rust_good"),
 );
 ```
 
@@ -122,8 +114,8 @@ none, you get a clear compile-time error.
 # Easy adaptation for the future
 
 `tbot` must designed in such a way that makes it adaptable for the future.
-For example, at the time of writing this, `async`/`await` is yet to come.
-Without it, writing a simple bot with `tbot` looks like this:
+For example, at the time of writing this, `async`/`await` is yet to land in
+stable. Without it, writing a simple bot with `tbot` looks like this:
 
 ```rust
 let bot = tbot::bot!("BOT_TOKEN");
@@ -142,7 +134,7 @@ tokio::run(me);
 ```
 
 And we expect that rewriting this snippet with `async`/`await` like this
-requires no changes to `tbot`'s codebase:
+requires little changes to `tbot`'s codebase:
 
 ```rust
 let bot = tbot::bot!("BOT_TOKEN");
@@ -155,11 +147,10 @@ tokio::run(async {
 });
 ```
 
-> **Note**: we _do_, however, expect other changes to the codebase after
-> `async`/`await` stabilization towards readability and independence
-> from `tokio`.
+> **Note**: we expect some changes to the codebase after `async`/`await`
+> stabilization towards readability and independence from `tokio`.
 
-To achieve this, `tbot` needs not to make assumptions how the future is run.
+To achieve this, `tbot` needs to make no assumptions how the future is run.
 Similarly, `tbot` must be flexible enough to adapt for new patterns, idioms
 and technologies with little to no codebase changes.
 
@@ -168,9 +159,9 @@ and technologies with little to no codebase changes.
 
 [`sendChatAction`]: https://core.telegram.org/bots/api/#sendchataction
 [`sendMessage`]: https://core.telegram.org/bots/api/#sendmessage
-[`InlineKeyboardButton`]: http://localhost:4000/bots/api/index.html#inlinekeyboardbutton
+[`InlineKeyboardButton`]: https://core.telegram.org/bots/api/index.html#inlinekeyboardbutton
 
-[`Bot`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html
+[`Token`]: https://docs.rs/tbot/0.1/tbot/struct.Token.html
 [`methods`]: https://docs.rs/tbot/0.1/tbot/methods/
 [`methods::SendChatAction`]: https://docs.rs/tbot/0.1/tbot/methods/struct.SendChatAction.html
 [trait.Methods]: https://docs.rs/tbot/0.1/tbot/methods/trait.Methods.html
