@@ -4,16 +4,16 @@ a major version bump.
 
 # Upstream breaking changes
 
-If Telegram releases a new API version which causes a breaking change
-per [RFC 1105], we won't do a major version bump — your current code is likely
-not to work properly anyway.
+If Telegram releases a new API version which causes a breaking change in a
+backwards-incompatible way, we won't do a major version bump — your current code
+is likely not to work properly anyway.
 
 # Cases covered by the unstable [`#[non_exhaustive]`][non_exhaustive] attribute
 
 Many types need to be annotated with the [`#[non_exhaustive]`][non_exhaustive]
 attribute. However, since it's not stable yet, these types are only marked for
-future annotation. We don't consider adding new fields/variants to these types
-as breaking changes.
+future annotation as `// todo: #[non_exhaustive]`. We don't consider adding new
+fields/variants to these types as breaking changes.
 
 [semver]: https://semver.org
 [RFC 1105]: https://github.com/rust-lang/rfcs/blob/master/text/1105-api-evolution.md
