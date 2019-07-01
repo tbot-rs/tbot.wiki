@@ -44,8 +44,7 @@ let mut bot = tbot::bot!("BOT_TOKEN").event_loop();
 ```
 
 > The [`bot!`] macro allows extracting the variable _at compile time_. You can
-> replace it with [`tbot::Bot::from_env`] if you want to extract it
-> _at runtime_.
+> replace it with [`Bot::from_env`] if you want to extract it _at runtime_.
 
 Using the [`bot!`] macro, we create a [`Bot`]. However, to configure handlers
 and run them, we need to create an [`EventLoop`] using [`Bot::event_loop`].
@@ -227,11 +226,11 @@ calculation result. We construct it step-by-step:
 1. `content` — this is what the user will send when they choose a result.
    [`InputMessageContent`] is divided into four variants, and we construct the
    [`Text`] variant.
-2. `article` — this is one kind of [`InlineQueryResult`]. It requires
+2. `article` — this is one kind of [`inline_query::Result`]. It requires
    a title and any kind of [`InputMessageContent`]. In addition, we set
    its [`description`] to what we're going to send.
 3. `result` — the result itself. Construction requires an ID and any kind
-   of [`InlineQueryResult`].
+   of [`inline_query::Result`].
 
 Finally, we call [`context.answer`] with a slice of one item, the `result`,
 convert it into a future and spawn it.
@@ -250,15 +249,18 @@ If you get stuck, feel free to ask your question in
 [our group on Telegram][group].
 
 [`Bot`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html
+[`Bot::from_env`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.from_env
 [`Bot::event_loop`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.event_loop
 [`bot!`]: https://docs.rs/tbot/0.1/tbot/macro.bot.html
 [`context.answer`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#method.answer
-[`context.send_message_in_reply`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatActions.html#method.send_message_in_reply
-[`context.text`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatActions.html#field.text
+[`context.send_message_in_reply`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
+[`context.text`]: https://docs.rs/tbot/0.1.0/tbot/contexts/struct.Text.html#structfield.text
 [`context.query`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#field.query
+[`description`]: https://docs.rs/tbot/0.1.0/tbot/types/inline_query/result/article/struct.Article.html#method.description
 [`EventLoop`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html
 [`EventLoop::text`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html#method.text
 [`Future`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html
+[`inline_query::Result`]: https://docs.rs/tbot/0.1.0/tbot/types/inline_query/result/struct.Result.html
 [`InputMessageContent`]: https://docs.rs/tbot/0.1/tbot/types/input_message_content/enum.InputMessageContent.html
 [`IntoFuture`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html
 [`into_future`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html#tymethod.into_future
@@ -266,13 +268,13 @@ If you get stuck, feel free to ask your question in
 [`meval`]: https://docs.rs/meval/0.2
 [parameters::Text]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html
 [`tbot::spawn`]: https://docs.rs/tbot/0.1/tbot/fn.spawn.html
-[`Text`]: https://docs.rs/tbot/0.1/tbot/types/inline_message_content/struct.Text.html
+[`Text`]: https://docs.rs/tbot/0.1/tbot/types/input_message_content/struct.Text.html
 [`Text::markdown`]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html#method.markdown
 [`tokio::spawn`]: https://docs.rs/tokio/0.1/tokio/executor/fn.spawn.html
 [`types::Text`]: https://docs.rs/tbot/0.1/tbot/types/message/text/struct.Text.html
 
 [BotFather]: https://t.me/BotFather
 [design]: ./Design-philosophy
-[howto]: ./How-to's/Table-of-contents
+[howto]: ./How-to
 [documentation]: https://docs.rs/tbot
 [group]: https://t.me/tbot_group
