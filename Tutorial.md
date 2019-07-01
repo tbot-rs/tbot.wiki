@@ -255,7 +255,7 @@ If you get stuck, feel free to ask your question in
 [`context.answer`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#method.answer
 [`context.send_message_in_reply`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
 [`context.text`]: https://docs.rs/tbot/0.1.0/tbot/contexts/struct.Text.html#structfield.text
-[`context.query`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#field.query
+[`context.query`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#structfield.query
 [`description`]: https://docs.rs/tbot/0.1.0/tbot/types/inline_query/result/article/struct.Article.html#method.description
 [`EventLoop`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html
 [`EventLoop::text`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html#method.text
