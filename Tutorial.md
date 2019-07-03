@@ -211,7 +211,7 @@ bot.inline(move |context| {
         dbg!(err);
     });
 
-    tbot::spawn(reply);
+    tbot::spawn(answer);
 });
 ```
 
