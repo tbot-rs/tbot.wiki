@@ -1,19 +1,19 @@
 Welcome to `tbot`'s wiki! Here's what you can find here.
 
-# [Tutorial]
+## [Tutorial]
 
 [tutorial]: ./Tutorial
 
 With our tutorial, you will learn how to write bots with `tbot` and the basics
 of its API and design.
 
-# [How-to guides]
+## [How-to guides]
 
 [how-to guides]: ./How-to
 
 We prepared a few how-to guides which explain several advanced `tbot` use cases.
 
-# [`tbot`'s design][design]
+## [`tbot`'s design][design]
 
 [design]: ./Design-philosophy
 
