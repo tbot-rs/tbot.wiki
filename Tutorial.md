@@ -6,10 +6,10 @@ result in chats and inlinely. You'll need to:
 - Have basic knowledge of [asynchromous programming in Rust][async].
 
 [book]: https://doc.rust-lang.org/book/index.html
-[Rust 2018]: https://blog.rust-lang.org/2018/12/06/Rust-1.31-and-rust-2018.html
+[rust 2018]: https://blog.rust-lang.org/2018/12/06/Rust-1.31-and-rust-2018.html
 [async]: https://tokio.rs/docs/overview/
 
-# Installing `tbot`
+## Installing `tbot`
 
 Create a new crate:
 
@@ -29,7 +29,10 @@ meval = "0.2"
 We'll use [`meval`] to evaluate math expressions. To work with the Bots API,
 you'll only need `tbot`. This is [our design philosophy][design].
 
-# Getting updates
+[`meval`]: https://docs.rs/meval/0.2
+[design]: ./Design-philosophy
+
+## Getting updates
 
 First of all, you'll need your bot's token. If you don't have one already,
 create one with [BotFather] and it will give you the token. We'll assume you
@@ -72,7 +75,15 @@ bot.polling().start();
 Now, run `cargo run` and try to send your bot a message. It won't reply you yet,
 but you'll see a message in your terminal that it received a message!
 
-# Processing updates and sending a reply
+[botfather]: https://t.me/BotFather
+[`bot!`]: https://docs.rs/tbot/0.1/tbot/macro.bot.html
+[`bot::from_env`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.from_env
+[`bot`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html
+[`eventloop`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html
+[`bot::event_loop`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.event_loop
+[`eventloop::text`]: https://docs.rs/tbot/0.1/tbot/event_loop/
+
+## Processing updates and sending a reply
 
 We can already receive updates, but how do we _process_ them? It's easy if you
 try: remember `context`? That's where updates are coming to. To get the text of
@@ -130,7 +141,17 @@ Now you can run your bot again, and it will reply you.
 
 But we actually want a math bot, not an echo one! Let's do it now.
 
-# Doing math
+[`context.text`]: https://docs.rs/tbot/0.1.0/tbot/contexts/struct.Text.html#structfield.text
+[`types::text`]: https://docs.rs/tbot/0.1/tbot/types/message/text/struct.Text.html
+[`context.send_message_in_reply`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
+[`into_future`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html#tymethod.into_future
+[`map_err`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html#method.map_err
+[`intofuture`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html
+[`future`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html
+[`tbot::spawn`]: https://docs.rs/tbot/0.1/tbot/fn.spawn.html
+[`tokio::spawn`]: https://docs.rs/tokio/0.1/tokio/executor/fn.spawn.html
+
+## Doing math
 
 We're going to use [`meval`] so we won't need to do math ourselves.
 
@@ -158,11 +179,14 @@ bot.text(|context| {
 We wrap the result in Markdown's backticks, so it may be easier to copy
 the result in some clients (e.g. on Android). We need to tell Telegram to parse
 this message as Markdown, so, instead of passing a bare string, we wrap the
-message in [`Text`][parameters::Text], calling the [`Text::markdown`] method.
+message in [`Text`][parameters::text], calling the [`Text::markdown`] method.
 
 Now the bot will evaluate experessions it receives. Try it out!
 
-# Inline mode
+[parameters::text]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html
+[`text::markdown`]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html#method.markdown
+
+## Inline mode
 
 Now we're going to implement the inline mode. It isn't hard to do.
 
@@ -238,9 +262,15 @@ convert it into a future and spawn it.
 Voila! Your bot now can work inlinely. If you need it, here's the complete
 [code].
 
+[`context.query`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#structfield.query
+[`context.answer`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#method.answer
+[`inputmessagecontent`]: https://docs.rs/tbot/0.1/tbot/types/input_message_content/enum.InputMessageContent.html
+[`text`]: https://docs.rs/tbot/0.1/tbot/types/input_message_content/struct.Text.html
+[`inline_query::result`]: https://docs.rs/tbot/0.1.0/tbot/types/inline_query/result/struct.Result.html
+[`description`]: https://docs.rs/tbot/0.1.0/tbot/types/inline_query/result/article/struct.Article.html#method.descriptionstruct.EventLoop.html#method.text
 [code]: https://gitlab.com/SnejUgal/tbot/blob/master/examples/tutorial.rs
 
-# What's next?
+## What's next?
 
 Now you're familiar with `tbot`, and you can start writing your own bots. You
 may want to check our [`How-to` guides][howto] if you need or refer to our
@@ -248,33 +278,6 @@ may want to check our [`How-to` guides][howto] if you need or refer to our
 If you get stuck, feel free to ask your question in
 [our group on Telegram][group].
 
-[`Bot`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html
-[`Bot::from_env`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.from_env
-[`Bot::event_loop`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.event_loop
-[`bot!`]: https://docs.rs/tbot/0.1/tbot/macro.bot.html
-[`context.answer`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#method.answer
-[`context.send_message_in_reply`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
-[`context.text`]: https://docs.rs/tbot/0.1.0/tbot/contexts/struct.Text.html#structfield.text
-[`context.query`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#structfield.query
-[`description`]: https://docs.rs/tbot/0.1.0/tbot/types/inline_query/result/article/struct.Article.html#method.description
-[`EventLoop`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html
-[`EventLoop::text`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html#method.text
-[`Future`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html
-[`inline_query::Result`]: https://docs.rs/tbot/0.1.0/tbot/types/inline_query/result/struct.Result.html
-[`InputMessageContent`]: https://docs.rs/tbot/0.1/tbot/types/input_message_content/enum.InputMessageContent.html
-[`IntoFuture`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html
-[`into_future`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html#tymethod.into_future
-[`map_err`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html#method.map_err
-[`meval`]: https://docs.rs/meval/0.2
-[parameters::Text]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html
-[`tbot::spawn`]: https://docs.rs/tbot/0.1/tbot/fn.spawn.html
-[`Text`]: https://docs.rs/tbot/0.1/tbot/types/input_message_content/struct.Text.html
-[`Text::markdown`]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html#method.markdown
-[`tokio::spawn`]: https://docs.rs/tokio/0.1/tokio/executor/fn.spawn.html
-[`types::Text`]: https://docs.rs/tbot/0.1/tbot/types/message/text/struct.Text.html
-
-[BotFather]: https://t.me/BotFather
-[design]: ./Design-philosophy
 [howto]: ./How-to
 [documentation]: https://docs.rs/tbot
 [group]: https://t.me/tbot_group

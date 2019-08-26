@@ -13,14 +13,18 @@ should be:
 
 Given this, `tbot`'s design implements several patterns and design decisions.
 
-# Modular design
+## Modular design
 
 One part of `tbot` must have only one purpose. For example,
 [`methods::SendChatAction`] only does what the [`sendChatAction`] can do:
 sending one chat action. It won't send the chat action repeatedly, because
 the purpose of the [`methods`] module is to provide plain methods.
 
-# Builder API
+[`methods::sendchataction`]: https://docs.rs/tbot/0.1/tbot/methods/struct.SendChatAction.html
+[`sendchataction`]: https://core.telegram.org/bots/api/#sendchataction
+[`methods`]: https://docs.rs/tbot/0.1/tbot/methods/
+
+## Builder API
 
 In many cases, there are optional arguments to methods. In these cases,
 a Builder API must be provided. For example, the [`sendMessage`] methods has
@@ -67,7 +71,9 @@ let message = bot.send_message(
 tbot::run(message);
 ```
 
-# Borrowing, not owning
+[`sendmessage`]: https://core.telegram.org/bots/api/#sendmessage
+
+## Borrowing, not owning
 
 `tbot` must take ownership only when it is essential. For example, [`Token`]
 takes ownership of the token because it needs to put the token in an `Arc`,
@@ -78,7 +84,11 @@ and then passes it around when needed.
 > for example, does this in [`SendMessage::reply_markup`][telegram-bot],
 > and `telebot` does this in [`functions::FunctionSendMessage`][telebot].
 
-# Types prevent invalid states
+[`token`]: https://docs.rs/tbot/0.1/tbot/struct.Token.html
+[telegram-bot]: https://docs.rs/telegram-bot/0.6.1/telegram_bot/types/requests/struct.SendMessage.html#method.reply_markup
+[telebot]: https://docs.rs/telebot/0.2.10/telebot/functions/trait.FunctionSendMessage.html#tymethod.message
+
+## Types prevent invalid states
 
 `tbot`'s types must prevent invalid states. For example, consider
 the [`InlineKeyboardButton`] type. The docs list all (but one) fields
@@ -111,7 +121,9 @@ let button = inline::Button::new(
 You can see that this way it's impossible to pass several types; if you pass
 none, you get a clear compile-time error.
 
-# Easy adaptation for the future
+[`inlinekeyboardbutton`]: https://core.telegram.org/bots/api/index.html#inlinekeyboardbutton
+
+## Easy adaptation for the future
 
 `tbot` must designed in such a way that makes it adaptable for the future.
 For example, at the time of writing this, `async`/`await` is yet to land in
@@ -153,15 +165,3 @@ tokio::run(async {
 To achieve this, `tbot` needs to make no assumptions how the future is run.
 Similarly, `tbot` must be flexible enough to adapt for new patterns, idioms
 and technologies with little to no codebase changes.
-
-[telebot]: https://docs.rs/telebot/0.2.10/telebot/functions/trait.FunctionSendMessage.html#tymethod.message
-[telegram-bot]: https://docs.rs/telegram-bot/0.6.1/telegram_bot/types/requests/struct.SendMessage.html#method.reply_markup
-
-[`sendChatAction`]: https://core.telegram.org/bots/api/#sendchataction
-[`sendMessage`]: https://core.telegram.org/bots/api/#sendmessage
-[`InlineKeyboardButton`]: https://core.telegram.org/bots/api/index.html#inlinekeyboardbutton
-
-[`Token`]: https://docs.rs/tbot/0.1/tbot/struct.Token.html
-[`methods`]: https://docs.rs/tbot/0.1/tbot/methods/
-[`methods::SendChatAction`]: https://docs.rs/tbot/0.1/tbot/methods/struct.SendChatAction.html
-[trait.Methods]: https://docs.rs/tbot/0.1/tbot/methods/trait.Methods.html

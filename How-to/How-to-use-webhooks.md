@@ -2,7 +2,7 @@ We'll look into ways to set up webhooks for your bot made with `tbot`, for both
 testing on your local machine and running on your server. Note that the first
 steps are general and applicable not only to `tbot`.
 
-# Preparing your local machine
+## Preparing your local machine
 
 You can use [`ngrok`] to test webhooks on your local machine. Follow their steps
 to install it on your computer. After you installed it, run this command:
@@ -16,7 +16,7 @@ with. Then you can go to the [next step].
 
 [`ngrok`]: https://ngrok.com
 
-# Preparing your server
+## Preparing your server
 
 First of all, you need to know your server's address so Telegram will be able to
 send you updates. Second, you need to get an HTTPS certificate. A trusted
@@ -32,15 +32,15 @@ response, and send it back to Telegram over HTTPS. You can do this with `nginx`,
 but you may use whatever you want. Do not forget the port that the proxy will
 redirect requests to, you'll need it to set up `tbot`. Remember that the proxy
 must listen on one of these ports: `443`, `80`, `88`, `8443`,
-as per [docs][setWebhook], while `tbot` can run on any port.
+as per [docs][setwebhook], while `tbot` can run on any port.
 
 After you set up a proxy, you can proceed to the [next step].
 
 [self signed]: https://core.telegram.org/bots/self-signed
-[setWebhook]: https://core.telegram.org/bots/api#setwebhook
+[setwebhook]: https://core.telegram.org/bots/api#setwebhook
 [next step]: #preparing-tbot
 
-# Preparing `tbot`
+## Preparing `tbot`
 
 Now it's time to tell `tbot` to use webhooks. Most probably, you already have
 something like this:
@@ -68,7 +68,7 @@ fn main() {
 
 If you have a self-signed certificate, then you'll have to send its _public_
 key (not the private key nor the certificate itself, that's what your proxy
-deals with) to Telegram. Just add a [`certificate`][`Webhook::certificate`]
+deals with) to Telegram. Just add a [`certificate`][webhook::certificate]
 call:
 
 ```rust
@@ -80,9 +80,9 @@ bot
 
 Now you can start your bot, and it will use webhooks. Hooray!
 
-[`Webhook::certificate`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.Webhook.html#method.certificate
+[webhook::certificate]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.Webhook.html#method.certificate
 
-# Notes
+## Notes
 
 - If you have set a polling error handler, then you won't need it with
   webhooks. These are _polling_ errors, after all.
@@ -93,4 +93,4 @@ Now you can start your bot, and it will use webhooks. Hooray!
   [`Webhook::ip`].
 - `tbot` always listens only to POST requests to `/`.
 
-[`Webhook::ip`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.Webhook.html#method.ip
+[`webhook::ip`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.Webhook.html#method.ip
