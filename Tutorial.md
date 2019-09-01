@@ -76,12 +76,12 @@ Now, run `cargo run` and try to send your bot a message. It won't reply you yet,
 but you'll see a message in your terminal that it received a message!
 
 [botfather]: https://t.me/BotFather
-[`bot!`]: https://docs.rs/tbot/0.1/tbot/macro.bot.html
-[`bot::from_env`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.from_env
-[`bot`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html
-[`eventloop`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.EventLoop.html
-[`bot::event_loop`]: https://docs.rs/tbot/0.1/tbot/struct.Bot.html#method.event_loop
-[`eventloop::text`]: https://docs.rs/tbot/0.1/tbot/event_loop/
+[`bot!`]: https://docs.rs/tbot/0.2/tbot/macro.bot.html
+[`bot::from_env`]: https://docs.rs/tbot/0.2/tbot/struct.Bot.html#method.from_env
+[`bot`]: https://docs.rs/tbot/0.2/tbot/struct.Bot.html
+[`eventloop`]: https://docs.rs/tbot/0.2/tbot/event_loop/struct.EventLoop.html
+[`bot::event_loop`]: https://docs.rs/tbot/0.2/tbot/struct.Bot.html#method.event_loop
+[`eventloop::text`]: https://docs.rs/tbot/0.2/tbot/event_loop/
 
 ## Processing updates and sending a reply
 
@@ -141,14 +141,14 @@ Now you can run your bot again, and it will reply you.
 
 But we actually want a math bot, not an echo one! Let's do it now.
 
-[`context.text`]: https://docs.rs/tbot/0.1.0/tbot/contexts/struct.Text.html#structfield.text
-[`types::text`]: https://docs.rs/tbot/0.1/tbot/types/message/text/struct.Text.html
-[`context.send_message_in_reply`]: https://docs.rs/tbot/0.1/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
+[`context.text`]: https://docs.rs/tbot/0.2.0/tbot/contexts/struct.Text.html#structfield.text
+[`types::text`]: https://docs.rs/tbot/0.2/tbot/types/message/text/struct.Text.html
+[`context.send_message_in_reply`]: https://docs.rs/tbot/0.2/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
 [`into_future`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html#tymethod.into_future
 [`map_err`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html#method.map_err
 [`intofuture`]: https://docs.rs/futures/0.1/futures/future/trait.IntoFuture.html
 [`future`]: https://docs.rs/futures/0.1/futures/future/trait.Future.html
-[`tbot::spawn`]: https://docs.rs/tbot/0.1/tbot/fn.spawn.html
+[`tbot::spawn`]: https://docs.rs/tbot/0.2/tbot/fn.spawn.html
 [`tokio::spawn`]: https://docs.rs/tokio/0.1/tokio/executor/fn.spawn.html
 
 ## Doing math
@@ -183,8 +183,8 @@ message in [`Text`][parameters::text], calling the [`Text::markdown`] method.
 
 Now the bot will evaluate experessions it receives. Try it out!
 
-[parameters::text]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html
-[`text::markdown`]: https://docs.rs/tbot/0.1/tbot/types/parameters/struct.Text.html#method.markdown
+[parameters::text]: https://docs.rs/tbot/0.2/tbot/types/parameters/struct.Text.html
+[`text::markdown`]: https://docs.rs/tbot/0.2/tbot/types/parameters/struct.Text.html#method.markdown
 
 ## Inline mode
 
@@ -206,13 +206,13 @@ get through that. Instead of `context.text.value`, we need to use
 [`context.answer`]. Through replacing the first one is easy, the second isn't.
 
 ```rust
+use std::sync::Mutex;
 use tbot::types::{
     inline_query::{self, result::Article},
     input_message_content::Text,
 };
 // ...
-let mut id: u32 = 0;
-
+let id: Mutex<u32> = Mutex::new(0);
 bot.inline(move |context| {
     let (title, message) = match meval::eval_str(&context.query) {
         Ok(result) => (
@@ -225,9 +225,12 @@ bot.inline(move |context| {
         ),
     };
 
-    id += 1;
+    let id = {
+        let id = id.lock().unwrap();
+        id += 1;
+        id.to_string()
+    };
 
-    let id = id.to_string();
     let content = Text::new(ParseMode::markdown(&message));
     let article = Article::new(&title, content).description(&message);
     let result = inline_query::Result::new(&id, article);
@@ -240,8 +243,22 @@ bot.inline(move |context| {
 ```
 
 First of all, we evaluate the requested expression. Then, we need to generate
-an ID: we simply declared `id: u32`, move it to our handler, increment it each
-time and convert it to a string (as the Telegram's API requies).
+an ID, so we previously declared a [`Mutex`], which we then move to the hander,
+and when we actually need to generate an ID, we lock the mutex, increment the id
+and stringify it.
+
+> `tbot` requires handlers to be `Fn`s. If we could do something like this
+> instead:
+>
+> ```rust
+> let mut id: u32 = 0;
+> bot.inline(move |_| id += 1);
+> ```
+>
+> `tbot` would not be able to run this handler in parallel at the same time,
+> even when the handler doesn't even have to mutate external variables.
+> In our case, the only thing which can't be done in parallel is generating
+> an ID, the rest can (and will) be run in parallel.
 
 Then we need to generate the result that we're going to send to Telegram.
 It's possible to show several results, but we only need only one — with the
@@ -262,12 +279,13 @@ convert it into a future and spawn it.
 Voila! Your bot now can work inlinely. If you need it, here's the complete
 [code].
 
-[`context.query`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#structfield.query
-[`context.answer`]: https://docs.rs/tbot/0.1/tbot/contexts/struct.Inline.html#method.answer
-[`inputmessagecontent`]: https://docs.rs/tbot/0.1/tbot/types/input_message_content/enum.InputMessageContent.html
-[`text`]: https://docs.rs/tbot/0.1/tbot/types/input_message_content/struct.Text.html
-[`inline_query::result`]: https://docs.rs/tbot/0.1.0/tbot/types/inline_query/result/struct.Result.html
-[`description`]: https://docs.rs/tbot/0.1.0/tbot/types/inline_query/result/article/struct.Article.html#method.descriptionstruct.EventLoop.html#method.text
+[`context.query`]: https://docs.rs/tbot/0.2/tbot/contexts/struct.Inline.html#structfield.query
+[`context.answer`]: https://docs.rs/tbot/0.2/tbot/contexts/struct.Inline.html#method.answer
+[`mutex`]: https://doc.rust-lang.org/std/sync/struct.Mutex.html
+[`inputmessagecontent`]: https://docs.rs/tbot/0.2/tbot/types/input_message_content/enum.InputMessageContent.html
+[`text`]: https://docs.rs/tbot/0.2/tbot/types/input_message_content/struct.Text.html
+[`inline_query::result`]: https://docs.rs/tbot/0.2.0/tbot/types/inline_query/result/struct.Result.html
+[`description`]: https://docs.rs/tbot/0.2.0/tbot/types/inline_query/result/article/struct.Article.html#method.descriptionstruct.EventLoop.html#method.text
 [code]: https://gitlab.com/SnejUgal/tbot/blob/master/examples/tutorial.rs
 
 ## What's next?
