@@ -1,96 +1,163 @@
-We'll look into ways to set up webhooks for your bot made with `tbot`, for both
-testing on your local machine and running on your server. Note that the first
-steps are general and applicable not only to `tbot`.
+We'll explain how you can use webhooks with `tbot`, including testing on your
+local machine and configuring it on your server.
 
-## Preparing your local machine
+## Testing on your local machine
 
-You can use [`ngrok`] to test webhooks on your local machine. Follow their steps
+You can use [`ngrok`] to test webhooks on your machine. Follow their steps
 to install it on your computer. After you installed it, run this command:
 
 ```bash
 ./ngrok http $PORT
 ```
 
-Remember the port you're listening on and the HTTPS server `ngrok` provided you
-with. Then you can go to the [next step].
+Remember the port you're listening on and the HTTPS server's URL [`ngrok`]
+provided you with. Then, you configure `tbot`:
+
+```rust
+let bot = tbot::bot!("BOT_TOKEN").event_loop();
+// ..
+bot.webhook(URL, PORT).start();
+```
+
+> **Note:** If you're on `master`, you need to start the server this way:
+>
+> ```rust
+> bot.webhook(URL, PORT).http().start();
+> ```
 
 [`ngrok`]: https://ngrok.com
 
-## Preparing your server
+## Configuring your server
 
 First of all, you need to know your server's address so Telegram will be able to
-send you updates. Second, you need to get an HTTPS certificate. A trusted
-certificate requires one step less to set up webhooks, but it costs money, so
-you can [generate][self signed] a self-signed certificate and only add one line
-of code.
+send you updates. Second, you need to get an HTTPS certificate. Using a trusted
+certificate will be easier, but such a certificate costs money. You can, though,
+[generate][self signed] a self-signed certificate, but it requires a few more
+steps to configure.
 
-After this, you'll need to set up a reverse proxy between Telegram and `tbot`.
-This is needed because Telegram sends updates only over HTTPS, while `tbot`
-does not support HTTPS (yet — we're planning to!). The proxy must accept
-Telegram's requests, redirect it to `tbot`'s server over HTTP, accept `tbot`'s
-response, and send it back to Telegram over HTTPS. You can do this with `nginx`,
-but you may use whatever you want. Do not forget the port that the proxy will
-redirect requests to, you'll need it to set up `tbot`. Remember that the proxy
-must listen on one of these ports: `443`, `80`, `88`, `8443`,
-as per [docs][setwebhook], while `tbot` can run on any port.
-
-After you set up a proxy, you can proceed to the [next step].
+Then, you can choose one of two ways.
 
 [self signed]: https://core.telegram.org/bots/self-signed
+
+### Proxying with `nginx`
+
+If you choose this way, you will need to have `nginx` already installed on your
+server and properly configured, including HTTPS, and, per [docs][setwebhook],
+running on one of these ports: `443`, `80`, `83` and `8443`. Using `nginx` will
+allow you to use the same IP/domain and port for as many bots as you want
+(remember, though, that `tbot` can only run one bot on one port). In your
+`nginx` config, you'll need to add a `location` block:
+
+```txt
+server {
+    // ..
+    location <PATH> {
+        proxy_pass localhost:<PORT>/;
+    }
+}
+```
+
+Replace `<PORT>` with a port on which `tbot` will be running, and `<PATH>`
+with a path Telegram will be making requests to. For example, if your bot is
+running on `localhost:4242`, and you want Telegram to send requests to
+`https://<your_ip_or_domain>/my_bot` (we don't recommend this path, as you
+should use a hard-to-guess one instead), the `location` block will look like
+this:
+
+```txt
+location /my_bot {
+    proxy_pass localhost:4242/;
+}
+```
+
+> If you, for some reason, configure `tbot` to only accept requests to some
+> other path than `/`, don't forget to add it to `proxy_pass`'s value.
+
+Now, you need to configure `tbot`. The port which you want `tbot` to bind to
+should be closed from public access. Also, as HTTPS is handled by `nginx`,
+`tbot` may run an HTTP server. So, this is how you configure `tbot`:
+
+```rust
+let bot = tbot::bot!("BOT_TOKEN").event_loop();
+// ..
+bot.webhook(URL, PORT).start();
+```
+
+If you use a self-signed certificate, you need to include the public key for
+Telegram to trust your certificate:
+
+```rust
+bot.webhook(URL, PORT)
+    .certificate(include_str!("path/to/public/key/cert.pem"))
+    .start();
+```
+
+> **Note:** If you're on `master`, you need to add an `.http()` call before
+> `.start()`:
+>
+> ```rust
+> bot.webhook(URL, PORT)
+>     .certificate(include_str!("path/to/public/key/cert.pem")) // If you need
+>     .http()
+>     .start();
+> ```
+
+### Running `tbot` on a public port directly
+
+> **Note:** this is currently only available on `master` and is planned for
+> v0.3. With v0.2 and older versions, `tbot` cannot serve over HTTPS on its own.
+
+You can also start an HTTPS server with `tbot`, so that you don't need any proxy
+between Telegram and `tbot`.
+
+First, you need to initialize an [`Identity`] (learn more about it in its docs):
+
+```rust
+use tbot::event_loop::webhook::https::Identity;
+let bot = tbot::from_env!("BOT_TOKEN").event_loop();
+// ..
+let identity = Identity::from_pkcs12(
+    include_bytes!("path/to/identity.p12"),
+    env!("IDENTITY_PASSWORD"),
+).unwrap();
+```
+
+> If you don't have an identity (a PKCS #12 archive) for your certificate yet,
+> run this command to create one based on your private key and your certificate:
+>
+> ```bash
+> openssl pkcs12 -export -out identity.p12 -inkey private.key -in cert.pem
+> ```
+
+Then, you pass `identity` to `tbot`:
+
+```rust
+// ..
+let identity: Identity = ..;
+bot.webhook(URL, PORT).https(identity).start();
+```
+
+If you have a self-signed certificate, you need to include the public key for
+Telegram to trust your certificate:
+
+```rust
+bot.webhook(URL, PORT)
+    .certificate(include_str!("path/to/public/key/cert.pem"))
+    .https(identity)
+    .start();
+```
+
+Remember that per [docs][setwebhook], you may start the bot only on these ports:
+`443`, `80`, `83` and `8443`.
+
+[`identity`]: https://snejugal.gitlab.io/tbot/tbot/event_loop/webhook/https/struct.Identity.html
 [setwebhook]: https://core.telegram.org/bots/api#setwebhook
-[next step]: #preparing-tbot
-
-## Preparing `tbot`
-
-Now it's time to tell `tbot` to use webhooks. Most probably, you already have
-something like this:
-
-```rust
-fn main() {
-  let mut bot = tbot::bot!("BOT_TOKEN").event_loop();
-  // ...
-  bot.polling().start();
-}
-```
-
-By now you should know the address where updates will be sent and the port
-to which Telegram's requests will be redirected. Given that they're in
-`URL: &str` and `PORT: u16` constants, replace the `bot.polling().start()` line
-so your code looks like this:
-
-```rust
-fn main() {
-  let mut bot = tbot::bot!("BOT_TOKEN").event_loop();
-  // ...
-  bot.webhook(URL, PORT).start();
-}
-```
-
-If you have a self-signed certificate, then you'll have to send its _public_
-key (not the private key nor the certificate itself, that's what your proxy
-deals with) to Telegram. Just add a [`certificate`][webhook::certificate]
-call:
-
-```rust
-bot
-  .webhook(URL, PORT)
-  .certificate(include_str!("path/to/public/key.pem"))
-  .start();
-```
-
-Now you can start your bot, and it will use webhooks. Hooray!
-
-[webhook::certificate]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.Webhook.html#method.certificate
 
 ## Notes
 
-- If you have set a polling error handler, then you won't need it with
-  webhooks. These are _polling_ errors, after all.
-- If `tbot` encounters an error while setting webhooks, it will simply panic,
-  as we consider those unrecoverable errors. There will be an error message
-  explaining what exactly went wrong.
-- `tbot` will listen on `127.0.0.1` by default, you can change it with
-  [`Webhook::ip`].
-- `tbot` always listens only to POST requests to `/`.
+- `tbot` listens to connections on `127.0.0.1` by default, you can change it
+  with [`Webhook::ip`].
+- `tbot` ignores non-POST requests, or if the request is not sent to the allowed
+  path (`/` by default).
 
-[`webhook::ip`]: https://docs.rs/tbot/0.1/tbot/event_loop/struct.Webhook.html#method.ip
+[`webhook::ip`]: https://docs.rs/tbot/0.2/tbot/event_loop/struct.Webhook.html#method.ip
