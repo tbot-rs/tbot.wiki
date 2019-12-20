@@ -255,6 +255,7 @@ And voila! Your bot now can work inlinely. If you need it, here's the complete
 [`context.query`]: https://docs.rs/tbot/0.3/tbot/contexts/struct.Inline.html#structfield.query
 [`context.answer`]: https://docs.rs/tbot/0.3/tbot/contexts/struct.Inline.html#method.answer
 [`mutex`]: https://docs.rs/tokio/0.2/tokio/sync/struct.Mutex.html
+[`arc`]: https://doc.rust-lang.org/std/sync/struct.Arc.html
 [`inputmessagecontent`]: https://docs.rs/tbot/0.3/tbot/types/input_message_content/enum.InputMessageContent.html
 [`text`]: https://docs.rs/tbot/0.3/tbot/types/input_message_content/struct.Text.html
 [`inline_query::result`]: https://docs.rs/tbot/0.3/tbot/types/inline_query/result/struct.Result.html
