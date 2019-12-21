@@ -11,11 +11,7 @@ If Telegram releases a new API version which causes a breaking change in a
 backwards-incompatible way, we won't do a major version bump — your current code
 is likely not to work properly anyway.
 
-## Cases covered by the unstable [`#[non_exhaustive]`][non_exhaustive] attribute
+## Bug fixes
 
-Many types need to be annotated with the [`#[non_exhaustive]`][non_exhaustive]
-attribute. However, since it's not stable yet, these types are only marked for
-future annotation as `// todo: #[non_exhaustive]`. We don't consider adding new
-fields/variants to these types as breaking changes.
-
-[non_exhaustive]: https://github.com/rust-lang/rust/issues/44109
+We don't consider bug fixes needing a major version bump even if the fix causes
+a breaking change — your bot didn't work properly anyway before the fix.
