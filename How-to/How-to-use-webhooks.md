@@ -16,14 +16,8 @@ provided you with. Then, you configure `tbot`:
 ```rust
 let bot = tbot::bot!("BOT_TOKEN").event_loop();
 // ..
-bot.webhook(URL, PORT).start();
+bot.webhook(URL, PORT).http().start().await.unwrap();
 ```
-
-> **Note:** If you're on `master`, you need to start the server this way:
->
-> ```rust
-> bot.webhook(URL, PORT).http().start();
-> ```
 
 [`ngrok`]: https://ngrok.com
 
@@ -80,7 +74,7 @@ should be closed from public access. Also, as HTTPS is handled by `nginx`,
 ```rust
 let bot = tbot::bot!("BOT_TOKEN").event_loop();
 // ..
-bot.webhook(URL, PORT).start();
+bot.webhook(URL, PORT).http().start().await.unwrap();
 ```
 
 If you use a self-signed certificate, you need to include the public key for
@@ -89,23 +83,13 @@ Telegram to trust your certificate:
 ```rust
 bot.webhook(URL, PORT)
     .certificate(include_str!("path/to/public/key/cert.pem"))
-    .start();
+    .http()
+    .start()
+    .await
+    .unwrap();
 ```
 
-> **Note:** If you're on `master`, you need to add an `.http()` call before
-> `.start()`:
->
-> ```rust
-> bot.webhook(URL, PORT)
->     .certificate(include_str!("path/to/public/key/cert.pem")) // If you need
->     .http()
->     .start();
-> ```
-
 ### Running `tbot` on a public port directly
-
-> **Note:** this is currently only available on `master` and is planned for
-> v0.3. With v0.2 and older versions, `tbot` cannot serve over HTTPS on its own.
 
 You can also start an HTTPS server with `tbot`, so that you don't need any proxy
 between Telegram and `tbot`.
@@ -134,7 +118,7 @@ Then, you pass `identity` to `tbot`:
 ```rust
 // ..
 let identity: Identity = ..;
-bot.webhook(URL, PORT).https(identity).start();
+bot.webhook(URL, PORT).https(identity).start().await.unwrap();
 ```
 
 If you have a self-signed certificate, you need to include the public key for
@@ -144,7 +128,9 @@ Telegram to trust your certificate:
 bot.webhook(URL, PORT)
     .certificate(include_str!("path/to/public/key/cert.pem"))
     .https(identity)
-    .start();
+    .start()
+    .await
+    .unwrap();
 ```
 
 Remember that per [docs][setwebhook], you may start the bot only on these ports:
@@ -160,4 +146,4 @@ Remember that per [docs][setwebhook], you may start the bot only on these ports:
 - `tbot` ignores non-POST requests, or if the request is not sent to the allowed
   path (`/` by default).
 
-[`webhook::ip`]: https://docs.rs/tbot/0.2/tbot/event_loop/struct.Webhook.html#method.ip
+[`webhook::ip`]: https://docs.rs/tbot/0.3/tbot/event_loop/struct.Webhook.html#method.ip
