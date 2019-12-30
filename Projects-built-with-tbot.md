@@ -7,7 +7,7 @@ If you want to add your bot to this list, open a merge request against
 
 [wiki-git]: https://gitlab.com/SnejUgal/tbot-wiki
 
-## `noce` — **n**otify **o**n **c**ommand **e**xit
+## `noce` — <u>n</u>otify <u>o</u>n <u>c</u>ommand <u>e</u>xit
 
 - Source code: [GitLab](https://gitlab.com/AlexStrNik/noce)
 
