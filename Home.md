@@ -13,6 +13,14 @@ of its API and design.
 
 We prepared a few how-to guides which explain several advanced `tbot` use cases.
 
+## [Projects built with `tbot`]
+
+[projects built with `tbot`]: ./Projects-built-with-tbot.md
+
+Though not more popular than other crates yet, `tbot` is already used to build
+bots and programs for the real world. This wiki page is a list of projects that
+alredy use `tbot`.
+
 ## [`tbot`'s design][design]
 
 [design]: ./Design-philosophy
