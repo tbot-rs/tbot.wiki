@@ -52,3 +52,9 @@ A bot that generates random Android Telegram themes.
 - Source code: [GitLab](https://gitlab.com/SnejUgal/vk-to-telegram-bot)
 
 A bot that notifies you in Telegram about new posts in VK groups.
+
+## @twn_alert_bot
+
+- Telegram: [@twn_alert_bot](https://t.me/twn_alert_bot)
+
+A bot which allows users to subscribe single word or phrase and then sends notifications when this word appers in the body of news article. So this is news monitoring bot.
