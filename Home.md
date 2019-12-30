@@ -15,7 +15,7 @@ We prepared a few how-to guides which explain several advanced `tbot` use cases.
 
 ## [Projects built with `tbot`]
 
-[projects built with `tbot`]: ./Projects-built-with-tbot.md
+[projects built with `tbot`]: ./Projects-built-with-tbot
 
 Though not more popular than other crates yet, `tbot` is already used to build
 bots and programs for the real world. This wiki page is a list of projects that
