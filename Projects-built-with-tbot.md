@@ -52,3 +52,9 @@ A bot that generates random Android Telegram themes.
 - Source code: [GitLab](https://gitlab.com/SnejUgal/vk-to-telegram-bot)
 
 A bot that notifies you in Telegram about new posts in VK groups.
+
+## markov_bot
+
+- Source code: [GitHub](https://github.com/vyatu/markov_bot)
+
+A bot that generates pseudorandom messages by building Markov chains.
