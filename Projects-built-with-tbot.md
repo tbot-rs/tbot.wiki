@@ -58,3 +58,11 @@ A bot that notifies you in Telegram about new posts in VK groups.
 - Source code: [GitHub](https://github.com/vyatu/markov_bot)
 
 A bot that generates pseudorandom messages by building Markov chains.
+
+## @twn_alert_bot
+
+- Telegram: [@twn_alert_bot](https://t.me/twn_alert_bot)
+
+A bot which allows users to subscribe single word or phrase and then sends
+notifications when this word appers in the body of news article. So this is
+news monitoring bot.
