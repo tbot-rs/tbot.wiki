@@ -7,6 +7,20 @@ If you want to add your bot to this list, open a merge request against
 
 [wiki-git]: https://gitlab.com/SnejUgal/tbot-wiki
 
+## markov_bot
+
+- Source code: [GitHub](https://github.com/vyatu/markov_bot)
+
+A bot that generates pseudorandom messages by building Markov chains.
+
+## @twn_alert_bot
+
+- Telegram: [@twn_alert_bot](https://t.me/twn_alert_bot)
+
+A bot which allows users to subscribe single word or phrase and then sends
+notifications when this word appers in the body of news article. So this is
+news monitoring bot.
+
 ## `noce` — *n*otify *o*n *c*ommand *e*xit
 
 - Source code: [GitLab](https://gitlab.com/AlexStrNik/noce)
@@ -52,17 +66,3 @@ A bot that generates random Android Telegram themes.
 - Source code: [GitLab](https://gitlab.com/SnejUgal/vk-to-telegram-bot)
 
 A bot that notifies you in Telegram about new posts in VK groups.
-
-## markov_bot
-
-- Source code: [GitHub](https://github.com/vyatu/markov_bot)
-
-A bot that generates pseudorandom messages by building Markov chains.
-
-## @twn_alert_bot
-
-- Telegram: [@twn_alert_bot](https://t.me/twn_alert_bot)
-
-A bot which allows users to subscribe single word or phrase and then sends
-notifications when this word appers in the body of news article. So this is
-news monitoring bot.
