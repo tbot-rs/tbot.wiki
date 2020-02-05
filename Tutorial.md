@@ -87,13 +87,13 @@ Now, run `cargo run` and try to send your bot a message. It won't reply you yet,
 but you'll see a message in your terminal that it received a message!
 
 [botfather]: https://t.me/BotFather
-[`from_env!`]: https://docs.rs/tbot/0.3/tbot/macro.from_env.html
-[`bot::from_env`]: https://docs.rs/tbot/0.3/tbot/struct.Bot.html#method.from_env
-[`bot`]: https://docs.rs/tbot/0.3/tbot/struct.Bot.html
-[`eventloop`]: https://docs.rs/tbot/0.3/tbot/event_loop/struct.EventLoop.html
-[`bot::event_loop`]: https://docs.rs/tbot/0.3/tbot/struct.Bot.html#method.event_loop
-[`eventloop::text`]: https://docs.rs/tbot/0.3/tbot/event_loop/struct.EventLoop.html#method.text
-[`polling::start`]: https://docs.rs/tbot/0.3/tbot/event_loop/struct.Polling.html#method.start
+[`from_env!`]: https://docs.rs/tbot/0.5/tbot/macro.from_env.html
+[`bot::from_env`]: https://docs.rs/tbot/0.5/tbot/struct.Bot.html#method.from_env
+[`bot`]: https://docs.rs/tbot/0.5/tbot/struct.Bot.html
+[`eventloop`]: https://docs.rs/tbot/0.5/tbot/event_loop/struct.EventLoop.html
+[`bot::event_loop`]: https://docs.rs/tbot/0.5/tbot/struct.Bot.html#method.event_loop
+[`eventloop::text`]: https://docs.rs/tbot/0.5/tbot/event_loop/struct.EventLoop.html#method.text
+[`polling::start`]: https://docs.rs/tbot/0.5/tbot/event_loop/struct.Polling.html#method.start
 
 ## Processing updates and sending a reply
 
