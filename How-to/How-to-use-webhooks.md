@@ -11,10 +11,10 @@ to install it on your computer. After you installed it, run this command:
 ```
 
 Remember the port you're listening on and the HTTPS server's URL [`ngrok`]
-provided you with. Then, you configure `tbot`:
+provided you with. Then, configure `tbot`:
 
 ```rust
-let bot = tbot::bot!("BOT_TOKEN").event_loop();
+let bot = tbot::from_env!("BOT_TOKEN").event_loop();
 // ..
 bot.webhook(URL, PORT).http().start().await.unwrap();
 ```
@@ -25,9 +25,9 @@ bot.webhook(URL, PORT).http().start().await.unwrap();
 
 First of all, you need to know your server's address so Telegram will be able to
 send you updates. Second, you need to get an HTTPS certificate. Using a trusted
-certificate will be easier, but such a certificate costs money. You can, though,
-[generate][self signed] a self-signed certificate, but it requires a few more
-steps to configure.
+certificate will be easier, but such a certificate usually costs money. You can,
+though, [generate][self signed] a self-signed certificate, but it requires a few
+more steps to configure in `tbot`.
 
 Then, you can choose one of two ways.
 
@@ -39,7 +39,7 @@ If you choose this way, you will need to have `nginx` already installed on your
 server and properly configured, including HTTPS, and, per [docs][setwebhook],
 running on one of these ports: `443`, `80`, `83` and `8443`. Using `nginx` will
 allow you to use the same IP/domain and port for as many bots as you want
-(remember, though, that `tbot` can only run one bot on one port). In your
+(remember, though, that `tbot` can only run one bot per port). In your
 `nginx` config, you'll need to add a `location` block:
 
 ```txt
@@ -51,8 +51,8 @@ server {
 }
 ```
 
-Replace `<PORT>` with a port on which `tbot` will be running, and `<PATH>`
-with a path Telegram will be making requests to. For example, if your bot is
+Replace `<PORT>` with the port on which `tbot` will be running, and `<PATH>`
+with the path Telegram will be making requests to. For example, if your bot is
 running on `localhost:4242`, and you want Telegram to send requests to
 `https://<your_ip_or_domain>/my_bot` (we don't recommend this path, as you
 should use a hard-to-guess one instead), the `location` block will look like
@@ -69,10 +69,11 @@ location /my_bot {
 
 Now, you need to configure `tbot`. The port which you want `tbot` to bind to
 should be closed from public access. Also, as HTTPS is handled by `nginx`,
-`tbot` may run an HTTP server. So, this is how you configure `tbot`:
+there's no need for `tbot` to start an HTTPS server and you can use an HTTP
+server instead. So, this is how you configure `tbot`:
 
 ```rust
-let bot = tbot::bot!("BOT_TOKEN").event_loop();
+let bot = tbot::from_env!("BOT_TOKEN").event_loop();
 // ..
 bot.webhook(URL, PORT).http().start().await.unwrap();
 ```
@@ -106,14 +107,14 @@ let identity = Identity::from_pkcs12(
 ).unwrap();
 ```
 
-> If you don't have an identity (a PKCS #12 archive) for your certificate yet,
+> If you don't have an identity (a PKCS #\12 archive) for your certificate yet,
 > run this command to create one based on your private key and your certificate:
 >
 > ```bash
 > openssl pkcs12 -export -out identity.p12 -inkey private.key -in cert.pem
 > ```
 
-Then, you pass `identity` to `tbot`:
+Then, pass `identity` to `tbot`:
 
 ```rust
 // ..
