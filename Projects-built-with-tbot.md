@@ -7,6 +7,13 @@ If you want to add your bot to this list, open a merge request against
 
 [wiki-git]: https://gitlab.com/SnejUgal/tbot-wiki
 
+## jieba-bot
+
+- Telegram: [@jiebabot](https://t.me/jiebabot)
+- Source code [GitHub](https://github.com/yejingchen/jieba-bot)
+
+Chinese word segmentation Telegram bot powered by the Jieba algorithm.
+
 ## markov_bot
 
 - Source code: [GitHub](https://github.com/vyatu/markov_bot)

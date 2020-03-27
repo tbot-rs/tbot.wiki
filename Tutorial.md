@@ -20,7 +20,7 @@ In your `Cargo.toml`, add this:
 
 ```toml
 [dependencies]
-tbot = "0.3"
+tbot = "0.5"
 tokio = { version = "0.2", features = ["macros", "sync"] }
 meval = "0.2"
 ```
@@ -87,13 +87,13 @@ Now, run `cargo run` and try to send your bot a message. It won't reply you yet,
 but you'll see a message in your terminal that it received a message!
 
 [botfather]: https://t.me/BotFather
-[`from_env!`]: https://docs.rs/tbot/0.3/tbot/macro.from_env.html
-[`bot::from_env`]: https://docs.rs/tbot/0.3/tbot/struct.Bot.html#method.from_env
-[`bot`]: https://docs.rs/tbot/0.3/tbot/struct.Bot.html
-[`eventloop`]: https://docs.rs/tbot/0.3/tbot/event_loop/struct.EventLoop.html
-[`bot::event_loop`]: https://docs.rs/tbot/0.3/tbot/struct.Bot.html#method.event_loop
-[`eventloop::text`]: https://docs.rs/tbot/0.3/tbot/event_loop/struct.EventLoop.html#method.text
-[`polling::start`]: https://docs.rs/tbot/0.3/tbot/event_loop/struct.Polling.html#method.start
+[`from_env!`]: https://docs.rs/tbot/0.5/tbot/macro.from_env.html
+[`bot::from_env`]: https://docs.rs/tbot/0.5/tbot/struct.Bot.html#method.from_env
+[`bot`]: https://docs.rs/tbot/0.5/tbot/struct.Bot.html
+[`eventloop`]: https://docs.rs/tbot/0.5/tbot/event_loop/struct.EventLoop.html
+[`bot::event_loop`]: https://docs.rs/tbot/0.5/tbot/struct.Bot.html#method.event_loop
+[`eventloop::text`]: https://docs.rs/tbot/0.5/tbot/event_loop/struct.EventLoop.html#method.text
+[`polling::start`]: https://docs.rs/tbot/0.5/tbot/event_loop/struct.Polling.html#method.start
 
 ## Processing updates and sending a reply
 
@@ -134,9 +134,9 @@ Now you can run your bot again, and it will reply you.
 
 But we actually want a math bot, not an echo one! Let's do it now.
 
-[`context.text`]: https://docs.rs/tbot/0.3/tbot/contexts/struct.Text.html#structfield.text
-[`types::text`]: https://docs.rs/tbot/0.3/tbot/types/message/text/struct.Text.html
-[`context.send_message_in_reply`]: https://docs.rs/tbot/0.3/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
+[`context.text`]: https://docs.rs/tbot/0.5/tbot/contexts/struct.Text.html#structfield.text
+[`types::text`]: https://docs.rs/tbot/0.5/tbot/types/message/text/struct.Text.html
+[`context.send_message_in_reply`]: https://docs.rs/tbot/0.5/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
 [`future`]: https://doc.rust-lang.org/std/future/trait.Future.html
 
 ## Doing math
@@ -171,8 +171,8 @@ message in [`Text`][parameters::text], calling the [`Text::markdown`] method.
 
 Now the bot will evaluate experessions it receives. Try it out!
 
-[parameters::text]: https://docs.rs/tbot/0.3/tbot/types/parameters/struct.Text.html
-[`text::markdown`]: https://docs.rs/tbot/0.3/tbot/types/parameters/struct.Text.html#method.markdown
+[parameters::text]: https://docs.rs/tbot/0.5/tbot/types/parameters/struct.Text.html
+[`text::markdown`]: https://docs.rs/tbot/0.5/tbot/types/parameters/struct.Text.html#method.markdown
 
 ## Inline mode
 
@@ -252,14 +252,14 @@ Finally, we call [`context.answer`] with a slice of one item, the `result`.
 And voila! Your bot now can work inlinely. If you need it, here's the complete
 [code] (and with better error handling, too).
 
-[`context.query`]: https://docs.rs/tbot/0.3/tbot/contexts/struct.Inline.html#structfield.query
-[`context.answer`]: https://docs.rs/tbot/0.3/tbot/contexts/struct.Inline.html#method.answer
+[`context.query`]: https://docs.rs/tbot/0.5/tbot/contexts/struct.Inline.html#structfield.query
+[`context.answer`]: https://docs.rs/tbot/0.5/tbot/contexts/struct.Inline.html#method.answer
 [`mutex`]: https://docs.rs/tokio/0.2/tokio/sync/struct.Mutex.html
 [`arc`]: https://doc.rust-lang.org/std/sync/struct.Arc.html
-[`inputmessagecontent`]: https://docs.rs/tbot/0.3/tbot/types/input_message_content/enum.InputMessageContent.html
-[`text`]: https://docs.rs/tbot/0.3/tbot/types/input_message_content/struct.Text.html
-[`inline_query::result`]: https://docs.rs/tbot/0.3/tbot/types/inline_query/result/struct.Result.html
-[`description`]: https://docs.rs/tbot/0.3/tbot/types/inline_query/result/article/struct.Article.html#method.description
+[`inputmessagecontent`]: https://docs.rs/tbot/0.5/tbot/types/input_message_content/enum.InputMessageContent.html
+[`text`]: https://docs.rs/tbot/0.5/tbot/types/input_message_content/struct.Text.html
+[`inline_query::result`]: https://docs.rs/tbot/0.5/tbot/types/inline_query/result/struct.Result.html
+[`description`]: https://docs.rs/tbot/0.5/tbot/types/inline_query/result/article/struct.Article.html#method.description
 [code]: https://gitlab.com/SnejUgal/tbot/blob/master/examples/tutorial.rs
 
 ## What's next?
