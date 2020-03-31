@@ -55,10 +55,8 @@ handlers and run them, we need to create an [`EventLoop`] using
 Our bot is going to listen to text messages. So, let's add a handler:
 
 ```rust
-bot.text(|_context| {
-    async move {
-        println!("Someone sent me a message!");
-    }
+bot.text(|_context| async move {
+    println!("Someone sent me a message!");
 });
 ```
 
@@ -87,13 +85,13 @@ Now, run `cargo run` and try to send your bot a message. It won't reply you yet,
 but you'll see a message in your terminal that it received a message!
 
 [botfather]: https://t.me/BotFather
-[`from_env!`]: https://docs.rs/tbot/0.5/tbot/macro.from_env.html
-[`bot::from_env`]: https://docs.rs/tbot/0.5/tbot/struct.Bot.html#method.from_env
-[`bot`]: https://docs.rs/tbot/0.5/tbot/struct.Bot.html
-[`eventloop`]: https://docs.rs/tbot/0.5/tbot/event_loop/struct.EventLoop.html
-[`bot::event_loop`]: https://docs.rs/tbot/0.5/tbot/struct.Bot.html#method.event_loop
-[`eventloop::text`]: https://docs.rs/tbot/0.5/tbot/event_loop/struct.EventLoop.html#method.text
-[`polling::start`]: https://docs.rs/tbot/0.5/tbot/event_loop/struct.Polling.html#method.start
+[`from_env!`]: https://docs.rs/tbot/0.5.2/tbot/macro.from_env.html
+[`bot::from_env`]: https://docs.rs/tbot/0.5.2/tbot/struct.Bot.html#method.from_env
+[`bot`]: https://docs.rs/tbot/0.5.2/tbot/struct.Bot.html
+[`eventloop`]: https://docs.rs/tbot/0.5.2/tbot/event_loop/struct.EventLoop.html
+[`bot::event_loop`]: https://docs.rs/tbot/0.5.2/tbot/struct.Bot.html#method.event_loop
+[`eventloop::text`]: https://docs.rs/tbot/0.5.2/tbot/event_loop/struct.EventLoop.html#method.text
+[`polling::start`]: https://docs.rs/tbot/0.5.2/tbot/event_loop/struct.Polling.html#method.start
 
 ## Processing updates and sending a reply
 
@@ -102,10 +100,8 @@ try: remember `context`? That's where updates are coming to. To get the text of
 the message, we need to use `context.text.value`. Let's print it:
 
 ```rust
-bot.text(|context| {
-    async move {
-        println!("Someone sent me this: {}", context.text.value);
-    }
+bot.text(|context| async move {
+    println!("Someone sent me this: {}", context.text.value);
 });
 ```
 
@@ -134,9 +130,9 @@ Now you can run your bot again, and it will reply you.
 
 But we actually want a math bot, not an echo one! Let's do it now.
 
-[`context.text`]: https://docs.rs/tbot/0.5/tbot/contexts/struct.Text.html#structfield.text
-[`types::text`]: https://docs.rs/tbot/0.5/tbot/types/message/text/struct.Text.html
-[`context.send_message_in_reply`]: https://docs.rs/tbot/0.5/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
+[`context.text`]: https://docs.rs/tbot/0.5.2/tbot/contexts/struct.Text.html#structfield.text
+[`types::text`]: https://docs.rs/tbot/0.5.2/tbot/types/message/text/struct.Text.html
+[`context.send_message_in_reply`]: https://docs.rs/tbot/0.5.2/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
 [`future`]: https://doc.rust-lang.org/std/future/trait.Future.html
 
 ## Doing math
@@ -145,34 +141,69 @@ We're going to use [`meval`] so we won't need to do math ourselves.
 
 ```rust
 // We're going to import another struct with the name `Text` later
-use tbot::types::parameters::Text as ParseMode;
+use tbot::{
+    markup::{markdown_v2, inline_code},
+    types::parameters::Text as ParseMode,
+};
 
-bot.text(|context| {
-    async move {
-        let message = if let Ok(answer) = meval::eval_str(&context.text.value) {
-            format!("= `{}`", result)
-        } else {
-            "Whops, I couldn't evaluate your expression :(".into()
-        };
+bot.text(|context| async move {
+    let calc_result = meval::eval_str(&context.query);
+    let message = if let Ok(answer) = calc_result {
+        markdown_v2(("= ", inline_code([answer.to_string()]))).to_string()
+    } else {
+        markdown_v2("Whops, I couldn't evaluate your expression :(")
+            .to_string()
+    };
 
-        context
-            .send_message_in_reply(ParseMode::markdown(&message))
-            .call()
-            .await
-            .unwrap();
-    }
+    context
+        .send_message_in_reply(ParseMode::markdown_v2(&message))
+        .call()
+        .await
+        .unwrap();
 });
 ```
 
-We wrap the result in Markdown's backticks, so it may be easier to copy
-the result in some clients (e.g. on Android). We need to tell Telegram to parse
-this message as Markdown, so, instead of passing a bare string, we wrap the
-message in [`Text`][parameters::text], calling the [`Text::markdown`] method.
+We want to display the result as code, which can be easily copied in some
+clients. We need to work with markup, and that's where [`tbot::markup`]
+comes in: it makes it easy and painless to work with markup. It has formatters
+like [`bold`] and [`inline_code`], which are then passed to a markup formatter —
+either [`markup::markdown_v2`] or [`markup::html`] — which does the actual
+formatting and can be turned into a string. Let's break it up into parts:
 
-Now the bot will evaluate experessions it receives. Try it out!
+1. We decide that we want to use MarkdownV2 for formatting, so we import
+   [`markup::markdown_v2`] into scope. It can take strings and basic formatters,
+   but, most importantly, it can take tuples of the basic formatters or strings.
+   So we pass a tuple with the string `"= "` as the first item and some inline
+   code as the next item. All strings are properly escaped, so you don't need
+   to care that an unexpected underscore form user input breaks your markup.
+2. The second item of our tuple is `inline_code([answer.to_string()])`.
+   Though formatters like [`bold`] support nesting and so they accept the same
+   arguments as [`markup::markdown_v2`], you cannot nest inside code, and so
+   [`inline_code`] takes only strings. But to reduce allocations it takes
+   something that can iterate over strings — that's why we convert `answer`
+   to a string and then put it in an array.
+3. Then we call `to_string` on [`markup::markdown_v2`] to actually turn it
+   into a string.
+4. Since evalution can fail, we want to send an error in this case. It is easier
+   to return MarkdownV2-formatted strings from all the arms, so we wrap
+   the error's text in [`markup::markdown_v2`] so that it can escape it
+   (MarkdownV2 is very strict about reserved characters, and that list even
+   includes `'.`` — so why not automatically escape all strings instead of
+   manually escaping each point and bracket for a dozen minutes until Telegram
+   stops sending errors back?).
+5. Finally, we have the message that we want to send in the `message` variable.
+   we need to wrap it in [`Text::markdown_v2`] so that Telegram knows that
+   our message has markup in MarkdownV2.
 
-[parameters::text]: https://docs.rs/tbot/0.5/tbot/types/parameters/struct.Text.html
-[`text::markdown`]: https://docs.rs/tbot/0.5/tbot/types/parameters/struct.Text.html#method.markdown
+Now the bot will evaluate experessions it receives and sends the result back.
+Try it out!
+
+[`tbot::markup`]: https://docs.rs/tbot/0.5.2/tbot/markup
+[`bold`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.bold.html
+[`inline_code`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.inline_code.html
+[`markup::html`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.html.html
+[`markup::markdown_v2`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.markdown_v2.html
+[`text::markdown_v2`]: https://docs.rs/tbot/0.5.2/tbot/types/parameters/struct.Text.html#method.markdown_v2
 
 ## Inline mode
 
@@ -182,10 +213,31 @@ First, ensure that your bot can accept inline updates. Go to [BotFather], choose
 your bot, click `Bot Settings` → `Inline Mode`. It's off by default, so turn it
 on if you haven't done it yet.
 
-Next, we'll add another handler:
+Second, we're going to need some state for this. To send inline results, we
+need to add an ID to each result. Even though we're going to send only one
+result at a time, if we use the same ID for all results and the user
+calculates something through inline mode twice or more, they may see old
+results even though they're calculating another problem. So we need to have
+a counter that we increase and use each time we need an ID. So bring
+[`tokio::sync::Mutex`] into scope and change `bot`'s declaration to this:
 
 ```rust
-bot.inline(|_context| async { });
+let mut bot = tbot::from_env!("BOT_TOKEN").stateful_event_loop(Mutex::new(0));
+```
+
+Once we opt in to the stateful event loop, our handlers need to take two
+arguments: the first argument is still the context and the second one is
+the state. So you need to change the first handler's a little bit:
+
+```diff
+- bot.text(|context| async move {
++ bot.text(|context, _| async move {
+```
+
+Third, we'll add another handler:
+
+```rust
+bot.inline(|_context, _state| async { });
 ```
 
 Note that for inline handlers, the `context` is completely different, but we'll
@@ -194,46 +246,45 @@ get through that. Instead of `context.text.value`, we need to use
 [`context.answer`]. Through replacing the first one is easy, the second isn't.
 
 ```rust
-use std::sync::Arc;
 use tbot::types::{
     inline_query::{self, result::Article},
     input_message_content::Text,
 };
-use tokio::sync::Mutex;
-// ...
-let id: Arc<Mutex<u32>> = Arc::new(Mutex::new(0));
-bot.inline(move |context| {
-    let id = Arc::clone(&id);
-    async move {
-        let (title, message) = match meval::eval_str(&context.query) {
-            Ok(result) => (
-                result.to_string(),
-                format!("`{} = {}`", context.query, result),
-            ),
-            Err(_) => (
-                "Whops...".into(),
-                "I couldn't evaluate your expression :(".into(),
-            ),
-        };
 
-        let id = {
-            let id = id.lock().await;
-            id += 1;
-            id.to_string()
-        };
+bot.inline(move |context, id| async move {
+    let calc_result = meval::eval_str(&context.query);
+    let (title, message) = if let Ok(answer) = calc_result {
+        let answer = answer.to_string();
+        let message = markdown_v2(inline_code([
+            context.query.as_str(),
+            " = ",
+            answer.as_str(),
+        ]))
+        .to_string();
+        (answer, message)
+    } else {
+        let title = "Whops...".into();
+        let message = markdown_v2("I couldn't evaluate your expression :(")
+            .to_string();
+        (title, message)
+    };
 
-        let content = Text::new(ParseMode::markdown(&message));
-        let article = Article::new(&title, content).description(&message);
-        let result = inline_query::Result::new(&id, article);
-        context.answer(&[result]).call().await.unwrap();
-    }
+    let id = {
+        let id = id.lock().await;
+        id += 1;
+        id.to_string()
+    };
+
+    let content = Text::new(ParseMode::markdown_v2(&message));
+    let article = Article::new(&title, content).description(&message);
+    let result = inline_query::Result::new(&id, article);
+    context.answer(&[result]).call().await.unwrap();
 });
 ```
 
-First of all, we evaluate the requested expression. Then, we need to generate
-an ID, so we previously declared a [`Mutex`] wrapped in an [`Arc`], which we
-then move to the handler, and when we actually need to generate an ID, we lock
-the mutex, increment the ID and stringify it.
+First of all, we evaluate the requested expression and generate the message that
+we want to send. Then, we need to generate an ID, so we lock our counter (which
+is passed as the second argument to our handler), increment and stringify it.
 
 Then we need to generate the result that we're going to send to Telegram.
 It's possible to show several results, but we only need only one — with the
@@ -252,14 +303,13 @@ Finally, we call [`context.answer`] with a slice of one item, the `result`.
 And voila! Your bot now can work inlinely. If you need it, here's the complete
 [code] (and with better error handling, too).
 
-[`context.query`]: https://docs.rs/tbot/0.5/tbot/contexts/struct.Inline.html#structfield.query
-[`context.answer`]: https://docs.rs/tbot/0.5/tbot/contexts/struct.Inline.html#method.answer
-[`mutex`]: https://docs.rs/tokio/0.2/tokio/sync/struct.Mutex.html
-[`arc`]: https://doc.rust-lang.org/std/sync/struct.Arc.html
-[`inputmessagecontent`]: https://docs.rs/tbot/0.5/tbot/types/input_message_content/enum.InputMessageContent.html
-[`text`]: https://docs.rs/tbot/0.5/tbot/types/input_message_content/struct.Text.html
-[`inline_query::result`]: https://docs.rs/tbot/0.5/tbot/types/inline_query/result/struct.Result.html
-[`description`]: https://docs.rs/tbot/0.5/tbot/types/inline_query/result/article/struct.Article.html#method.description
+[`context.query`]: https://docs.rs/tbot/0.5.2/tbot/contexts/struct.Inline.html#structfield.query
+[`context.answer`]: https://docs.rs/tbot/0.5.2/tbot/contexts/struct.Inline.html#method.answer
+[`tokio::sync::mutex`]: https://docs.rs/tokio/0.2/tokio/sync/struct.Mutex.html
+[`inputmessagecontent`]: https://docs.rs/tbot/0.5.2/tbot/types/input_message_content/enum.InputMessageContent.html
+[`text`]: https://docs.rs/tbot/0.5.2/tbot/types/input_message_content/struct.Text.html
+[`inline_query::result`]: https://docs.rs/tbot/0.5.2/tbot/types/inline_query/result/struct.Result.html
+[`description`]: https://docs.rs/tbot/0.5.2/tbot/types/inline_query/result/article/struct.Article.html#method.description
 [code]: https://gitlab.com/SnejUgal/tbot/blob/master/examples/tutorial.rs
 
 ## What's next?
@@ -267,9 +317,10 @@ And voila! Your bot now can work inlinely. If you need it, here's the complete
 Now you're familiar with `tbot`, and you can start writing your own bots. You
 may want to check our [`How-to` guides][howto] if you need or refer to our
 [documentation] to look up how to use several methods or construct some types.
-If you get stuck, feel free to ask your question in
-[our group on Telegram][group].
+You can also take a look at our [examples] to see how to write bots with `tbot`.
+If you get stuck, feel free to ask your question in [our Telegram group][group].
 
 [howto]: ./How-to
+[examples]: https://gitlab.com/SnejUgal/tbot/blob/master/examples
 [documentation]: https://docs.rs/tbot
 [group]: https://t.me/tbot_group
