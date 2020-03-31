@@ -188,7 +188,7 @@ formatting and can be turned into a string. Let's break it up into parts:
    to return MarkdownV2-formatted strings from all the arms, so we wrap
    the error's text in [`markup::markdown_v2`] so that it can escape it
    (MarkdownV2 is very strict about reserved characters, and that list even
-   includes `'.`` — so why not automatically escape all strings instead of
+   includes `'.'` — so why not automatically escape all strings instead of
    manually escaping each point and bracket for a dozen minutes until Telegram
    stops sending errors back?).
 5. Finally, we have the message that we want to send in the `message` variable.
