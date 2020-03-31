@@ -206,8 +206,8 @@ Try it out!
 [`tbot::markup`]: https://docs.rs/tbot/0.5.2/tbot/markup
 [`bold`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.bold.html
 [`inline_code`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.inline_code.html
-[`markup::html`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.html.html
-[`markup::markdown_v2`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.markdown_v2.html
+[`markup::html`]: https://docs.rs/tbot/0.5.2/tbot/markup/html/fn.html.html
+[`markup::markdown_v2`]: https://docs.rs/tbot/0.5.2/tbot/markup/markdown_v2/fn.markdown_v2.html
 [`text::markdown_v2`]: https://docs.rs/tbot/0.5.2/tbot/types/parameters/struct.Text.html#method.markdown_v2
 
 ## Inline mode
