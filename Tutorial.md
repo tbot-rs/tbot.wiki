@@ -37,12 +37,17 @@ First of all, you'll need your bot's token. If you don't have one already,
 create one with [BotFather] and it will give you the token. We'll assume you
 set it in the environment as `BOT_TOKEN`.
 
-Once you're done with `Cargo.toml` and the token, open `src/main.rs`. First, in
-`main`, we will create our bot with the token in the `BOT_TOKEN` environment
+Once you're done with `Cargo.toml` and the token, open `src/main.rs`. First we
+will create our bot with the token in the `BOT_TOKEN` environment
 variable:
 
 ```rust
-let mut bot = tbot::from_env!("BOT_TOKEN").event_loop();
+use tbot::prelude::*;
+
+#[tokio::main]
+fn main() {
+    let mut bot = tbot::from_env!("BOT_TOKEN").event_loop();
+}
 ```
 
 > The [`from_env!`] macro allows extracting the variable _at compile time_. You
