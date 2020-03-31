@@ -243,7 +243,7 @@ bot.inline(|_context, _state| async { });
 Note that for inline handlers, the `context` is completely different, but we'll
 get through that. Instead of `context.text.value`, we need to use
 [`context.query`]. Instead of [`context.send_message_in_reply`], we need to use
-[`context.answer`]. Through replacing the first one is easy, the second isn't.
+[`context.answer`]. Though replacing the first one is easy, the second isn't.
 
 ```rust
 use tbot::types::{
