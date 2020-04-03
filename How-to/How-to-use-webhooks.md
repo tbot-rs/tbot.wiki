@@ -46,7 +46,7 @@ allow you to use the same IP/domain and port for as many bots as you want
 server {
     // ..
     location <PATH> {
-        proxy_pass localhost:<PORT>/;
+        proxy_pass http://localhost:<PORT>/;
     }
 }
 ```
@@ -60,7 +60,7 @@ this:
 
 ```txt
 location /my_bot {
-    proxy_pass localhost:4242/;
+    proxy_pass http://localhost:4242/;
 }
 ```
 
@@ -137,7 +137,7 @@ bot.webhook(URL, PORT)
 Remember that per [docs][setwebhook], you may start the bot only on these ports:
 `443`, `80`, `83` and `8443`.
 
-[`identity`]: https://snejugal.gitlab.io/tbot/tbot/event_loop/webhook/https/struct.Identity.html
+[`identity`]: https://docs.rs/tbot/0.5.*/tbot/event_loop/webhook/https/struct.Identity.html
 [setwebhook]: https://core.telegram.org/bots/api#setwebhook
 
 ## Notes
@@ -145,6 +145,7 @@ Remember that per [docs][setwebhook], you may start the bot only on these ports:
 - `tbot` listens to connections on `127.0.0.1` by default, you can change it
   with [`Webhook::ip`].
 - `tbot` ignores non-POST requests, or if the request is not sent to the allowed
-  path (`/` by default).
+  path (`/` by default, configurable with [`Webhook::accept_updates_on`]).
 
-[`webhook::ip`]: https://docs.rs/tbot/0.3/tbot/event_loop/struct.Webhook.html#method.ip
+[`webhook::ip`]: https://docs.rs/tbot/0.5.*/tbot/event_loop/struct.Webhook.html#method.ip
+[`webhook::accept_updates_on`]: https://docs.rs/tbot/0.5.*/tbot/event_loop/struct.Webhook.html#method.accept_updates_on
