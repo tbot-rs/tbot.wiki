@@ -14,7 +14,7 @@ Remember the port you're listening on and the HTTPS server's URL [`ngrok`]
 provided you with. Then, configure `tbot`:
 
 ```rust
-let bot = tbot::from_env!("BOT_TOKEN").event_loop();
+let mut bot = tbot::from_env!("BOT_TOKEN").event_loop();
 // ..
 bot.webhook(URL, PORT).http().start().await.unwrap();
 ```
@@ -73,7 +73,7 @@ there's no need for `tbot` to start an HTTPS server and you can use an HTTP
 server instead. So, this is how you configure `tbot`:
 
 ```rust
-let bot = tbot::from_env!("BOT_TOKEN").event_loop();
+let mut bot = tbot::from_env!("BOT_TOKEN").event_loop();
 // ..
 bot.webhook(URL, PORT).http().start().await.unwrap();
 ```
@@ -95,11 +95,13 @@ bot.webhook(URL, PORT)
 You can also start an HTTPS server with `tbot`, so that you don't need any proxy
 between Telegram and `tbot`.
 
+#### `#[cfg(feature = "tls")]` (enabled by default)
+
 First, you need to initialize an [`Identity`] (learn more about it in its docs):
 
 ```rust
 use tbot::event_loop::webhook::https::Identity;
-let bot = tbot::from_env!("BOT_TOKEN").event_loop();
+let mut bot = tbot::from_env!("BOT_TOKEN").event_loop();
 // ..
 let identity = Identity::from_pkcs12(
     include_bytes!("path/to/identity.p12"),
@@ -107,7 +109,7 @@ let identity = Identity::from_pkcs12(
 ).unwrap();
 ```
 
-> If you don't have an identity (a PKCS #\12 archive) for your certificate yet,
+> If you don't have an identity (a PKCS \#12 archive) for your certificate yet,
 > run this command to create one based on your private key and your certificate:
 >
 > ```bash
@@ -134,10 +136,51 @@ bot.webhook(URL, PORT)
     .unwrap();
 ```
 
+[`identity`]: https://docs.rs/tbot/0.5.*/tbot/event_loop/webhook/https/struct.Identity.html
+
+#### `#[cfg(feature = "rustls")]`
+
+To initialize the HTTPS Rustls server, you first need to set up a [`ServerConfig`]:
+
+```rust
+use rustls::{internal::{rsa_private_keys, certs}, NoClientAuth, ServerConfig};
+
+let mut bot = tbot::from_env!("BOT_TOKEN").event_loop();
+// ..
+let cert = include_bytes!("path/to/cert.pem");
+let cert_chain = certs(cert).unwrap();
+
+let key = include_bytes!("path/to/key.pem");
+let key = rsa_private_keys(key).unwrap().into_iter().next().unwrap();
+
+let mut config = ServerConfig::new(NoClientAuth::new());
+config.set_single_cert(cert_chain, key).unwrap();
+```
+
+Then pass `config` to `tbot`:
+
+```rust
+// ..
+bot.webhook(URL, PORT).https(config).start().await.unwrap();
+```
+
+If you have a self-signed certificate, you need to include the public key for
+Telegram to trust your certificate:
+
+```rust
+bot.webhook(URL, PORT)
+    .certificate(include_str!("path/to/public/key/cert.pem"))
+    .https(config)
+    .start()
+    .await
+    .unwrap();
+```
+
+---
+
 Remember that per [docs][setwebhook], you may start the bot only on these ports:
 `443`, `80`, `83` and `8443`.
 
-[`identity`]: https://docs.rs/tbot/0.5.*/tbot/event_loop/webhook/https/struct.Identity.html
 [setwebhook]: https://core.telegram.org/bots/api#setwebhook
 
 ## Notes
