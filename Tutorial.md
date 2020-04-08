@@ -45,7 +45,7 @@ variable:
 use tbot::prelude::*;
 
 #[tokio::main]
-fn main() {
+async fn main() {
     let mut bot = tbot::from_env!("BOT_TOKEN").event_loop();
 }
 ```
