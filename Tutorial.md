@@ -203,7 +203,7 @@ formatting and can be turned into a string. Let's break it up into parts:
 Now the bot will evaluate experessions it receives and sends the result back.
 Try it out!
 
-[`tbot::markup`]: https://docs.rs/tbot/0.5.2/tbot/markup
+[`tbot::markup`]: https://docs.rs/tbot/0.5.2/tbot/markup/index.html
 [`bold`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.bold.html
 [`inline_code`]: https://docs.rs/tbot/0.5.2/tbot/markup/fn.inline_code.html
 [`markup::html`]: https://docs.rs/tbot/0.5.2/tbot/markup/html/fn.html.html
