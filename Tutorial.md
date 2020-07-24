@@ -152,7 +152,7 @@ use tbot::{
 };
 
 bot.text(|context| async move {
-    let calc_result = meval::eval_str(&context.query);
+    let calc_result = meval::eval_str(&context.text.value);
     let message = if let Ok(answer) = calc_result {
         markdown_v2(("= ", inline_code([answer.to_string()]))).to_string()
     } else {
