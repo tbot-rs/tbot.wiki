@@ -276,7 +276,7 @@ bot.inline(move |context, id| async move {
 
     let id = {
         let id = id.lock().await;
-        id += 1;
+        *id += 1;
         id.to_string()
     };
 
