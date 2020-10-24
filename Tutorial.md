@@ -20,7 +20,7 @@ In your `Cargo.toml`, add this:
 
 ```toml
 [dependencies]
-tbot = "0.5"
+tbot = "0.6.6"
 tokio = { version = "0.2", features = ["macros", "sync"] }
 meval = "0.2"
 ```
@@ -90,13 +90,13 @@ Now, run `cargo run` and try to send your bot a message. It won't reply you yet,
 but you'll see a message in your terminal that it received a message!
 
 [botfather]: https://t.me/BotFather
-[`from_env!`]: https://docs.rs/tbot/0.6.*/tbot/macro.from_env.html
-[`bot::from_env`]: https://docs.rs/tbot/0.6.*/tbot/struct.Bot.html#method.from_env
-[`bot`]: https://docs.rs/tbot/0.6.*/tbot/struct.Bot.html
-[`eventloop`]: https://docs.rs/tbot/0.6.*/tbot/event_loop/struct.EventLoop.html
-[`bot::event_loop`]: https://docs.rs/tbot/0.6.*/tbot/struct.Bot.html#method.event_loop
-[`eventloop::text`]: https://docs.rs/tbot/0.6.*/tbot/event_loop/struct.EventLoop.html#method.text
-[`polling::start`]: https://docs.rs/tbot/0.6.*/tbot/event_loop/struct.Polling.html#method.start
+[`from_env!`]: https://docs.rs/tbot/0.6.6/tbot/macro.from_env.html
+[`bot::from_env`]: https://docs.rs/tbot/0.6.6/tbot/struct.Bot.html#method.from_env
+[`bot`]: https://docs.rs/tbot/0.6.6/tbot/struct.Bot.html
+[`eventloop`]: https://docs.rs/tbot/0.6.6/tbot/event_loop/struct.EventLoop.html
+[`bot::event_loop`]: https://docs.rs/tbot/0.6.6/tbot/struct.Bot.html#method.event_loop
+[`eventloop::text`]: https://docs.rs/tbot/0.6.6/tbot/event_loop/struct.EventLoop.html#method.text
+[`polling::start`]: https://docs.rs/tbot/0.6.6/tbot/event_loop/struct.Polling.html#method.start
 
 ## Processing updates and sending a reply
 
@@ -135,9 +135,9 @@ Now you can run your bot again, and it will reply you.
 
 But we actually want a math bot, not an echo one! Let's do it now.
 
-[`context.text`]: https://docs.rs/tbot/0.6.*/tbot/contexts/struct.Text.html#structfield.text
-[`types::text`]: https://docs.rs/tbot/0.6.*/tbot/types/message/text/struct.Text.html
-[`context.send_message_in_reply`]: https://docs.rs/tbot/0.6.*/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
+[`context.text`]: https://docs.rs/tbot/0.6.6/tbot/contexts/struct.Text.html#structfield.text
+[`types::text`]: https://docs.rs/tbot/0.6.6/tbot/types/message/text/struct.Text.html
+[`context.send_message_in_reply`]: https://docs.rs/tbot/0.6.6/tbot/contexts/traits/trait.ChatMethods.html#method.send_message_in_reply
 [`future`]: https://doc.rust-lang.org/std/future/trait.Future.html
 
 ## Doing math
@@ -161,7 +161,7 @@ bot.text(|context| async move {
     };
 
     context
-        .send_message_in_reply(ParseMode::markdown_v2(&message))
+        .send_message_in_reply(ParseMode::with_markdown_v2(&message))
         .call()
         .await
         .unwrap();
@@ -197,18 +197,18 @@ formatting and can be turned into a string. Let's break it up into parts:
    manually escaping each point and bracket for a dozen minutes until Telegram
    stops sending errors back?).
 5. Finally, we have the message that we want to send in the `message` variable.
-   we need to wrap it in [`Text::markdown_v2`] so that Telegram knows that
+   we need to wrap it in [`Text::with_markdown_v2`] so that Telegram knows that
    our message has markup in MarkdownV2.
 
 Now the bot will evaluate experessions it receives and sends the result back.
 Try it out!
 
-[`tbot::markup`]: https://docs.rs/tbot/0.6.*/tbot/markup/index.html
-[`bold`]: https://docs.rs/tbot/0.6.*/tbot/markup/fn.bold.html
-[`inline_code`]: https://docs.rs/tbot/0.6.*/tbot/markup/fn.inline_code.html
-[`markup::html`]: https://docs.rs/tbot/0.6.*/tbot/markup/html/fn.html.html
-[`markup::markdown_v2`]: https://docs.rs/tbot/0.6.*/tbot/markup/markdown_v2/fn.markdown_v2.html
-[`text::markdown_v2`]: https://docs.rs/tbot/0.6.*/tbot/types/parameters/struct.Text.html#method.markdown_v2
+[`tbot::markup`]: https://docs.rs/tbot/0.6.6/tbot/markup/index.html
+[`bold`]: https://docs.rs/tbot/0.6.6/tbot/markup/fn.bold.html
+[`inline_code`]: https://docs.rs/tbot/0.6.6/tbot/markup/fn.inline_code.html
+[`markup::html`]: https://docs.rs/tbot/0.6.6/tbot/markup/html/fn.html.html
+[`markup::markdown_v2`]: https://docs.rs/tbot/0.6.6/tbot/markup/markdown_v2/fn.markdown_v2.html
+[`text::with_markdown_v2`]: https://docs.rs/tbot/0.6.6/tbot/types/parameters/struct.Text.html#method.with_markdown_v2
 
 ## Inline mode
 
@@ -280,7 +280,7 @@ bot.inline(move |context, id| async move {
         id.to_string()
     };
 
-    let content = Text::new(ParseMode::markdown_v2(&message));
+    let content = Text::new(ParseMode::with_markdown_v2(&message));
     let article = Article::new(&title, content).description(&message);
     let result = inline_query::Result::new(&id, article);
     context.answer(&[result]).call().await.unwrap();
@@ -308,13 +308,13 @@ Finally, we call [`context.answer`] with a slice of one item, the `result`.
 And voila! Your bot now can work inlinely. If you need it, here's the complete
 [code] (and with better error handling, too).
 
-[`context.query`]: https://docs.rs/tbot/0.6.*/tbot/contexts/struct.Inline.html#structfield.query
-[`context.answer`]: https://docs.rs/tbot/0.6.*/tbot/contexts/struct.Inline.html#method.answer
+[`context.query`]: https://docs.rs/tbot/0.6.6/tbot/contexts/struct.Inline.html#structfield.query
+[`context.answer`]: https://docs.rs/tbot/0.6.6/tbot/contexts/struct.Inline.html#method.answer
 [`tokio::sync::mutex`]: https://docs.rs/tokio/0.2/tokio/sync/struct.Mutex.html
-[`inputmessagecontent`]: https://docs.rs/tbot/0.6.*/tbot/types/input_message_content/enum.InputMessageContent.html
-[`text`]: https://docs.rs/tbot/0.6.*/tbot/types/input_message_content/struct.Text.html
-[`inline_query::result`]: https://docs.rs/tbot/0.6.*/tbot/types/inline_query/result/struct.Result.html
-[`description`]: https://docs.rs/tbot/0.6.*/tbot/types/inline_query/result/article/struct.Article.html#method.description
+[`inputmessagecontent`]: https://docs.rs/tbot/0.6.6/tbot/types/input_message_content/enum.InputMessageContent.html
+[`text`]: https://docs.rs/tbot/0.6.6/tbot/types/input_message_content/struct.Text.html
+[`inline_query::result`]: https://docs.rs/tbot/0.6.6/tbot/types/inline_query/result/struct.Result.html
+[`description`]: https://docs.rs/tbot/0.6.6/tbot/types/inline_query/result/article/struct.Article.html#method.description
 [code]: https://gitlab.com/SnejUgal/tbot/blob/master/examples/tutorial.rs
 
 ## What's next?
